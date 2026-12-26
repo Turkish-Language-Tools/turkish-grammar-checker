@@ -1,0 +1,165 @@
+kind	sentence	expected_rule	expected_sugg
+pos	Dün eve geldimi diye sordum.	q_geldimi	geldi mi
+pos	Yarın okuyormusun?	q_yormusun	okuyor musun
+pos	Filmi beğendinmi bilmiyorum ama gördünmü?	q_gordunmu	gördün mü
+pos	Bu işte herşey yolunda.	sp_hersey	her şey
+pos	Birşey söylemek istiyorum.	sp_birsey	Bir şey
+pos	Hiçbirşey değişmedi.	sp_hicbirsey	Hiçbir şey
+pos	Sana bişey anlatacağım.	sp_bisey	bir şey
+pos	Pekçok insan geldi.	sp_pekcok	Pek çok
+pos	Çay yada kahve ister misin?	sp_yada	ya da
+pos	Eve hoşgeldiniz.	sp_hosgeldin	hoş geldiniz
+pos	Yardımın için sağolun.	sp_sagol	sağ olun
+pos	Bunu geç farkettim.	sp_farket	fark ettim
+pos	Şehri terkettiler.	sp_terket	terk ettiler
+pos	Ardarda üç gol attı.	sp_ardarda	Art arda
+pos	Apartopar çıktılar.	sp_apartopar	Apar topar
+pos	Uygulamanın önyüzü güzel.	sp_onyuz	ön yüzü
+pos	Bir kaç gün bekle.	sp_birkac	Birkaç
+pos	Bir çok sorun çözdük.	sp_bircok	Birçok
+pos	Hiç bir iz kalmadı.	sp_hicbir	Hiçbir
+pos	Her hangi bir soru var mı?	sp_herhangi	Herhangi
+pos	Madem ki geldin, otur.	ki_mademki	Mademki
+pos	Halbu ki ben uyardım.	ki_halbuki	Hâlbuki
+pos	Oysa ki erken çıkmıştı.	ki_oysaki	Oysaki
+pos	San ki dünya durdu.	ki_sanki	Sanki
+pos	Meğer ki haber doğruymuş.	ki_megerki	Meğerki
+pos	Çün ki yorulmuştum.	ki_cunku	Çünkü
+pos	Bel ki yarın yağar.	ki_belki	Belki
+pos	İyiki geldin.	ki_iyiki	İyi ki
+pos	Bu işi ve ve diğerini bitirdik.	dup_word	ve
+pos	Kitabı mağazaya geri iade ettim.	pl_geri_iade	iade
+pos	Bu gizli sırrı kimseye söyleme.	pl_gizli_sir	sırrı
+pos	Kulağına alçak sesle fısıldadı.	pl_fisilda	fısıldadı
+pos	Hâlâ daha bekliyoruz.	pl_hala_daha	Hâlâ
+pos	Hava sıfırın altında eksi beş derece.	pl_sifir_eksi	sıfırın altında
+pos	İki yıl birlikte beraber çalıştık.	pl_birlikte_beraber	birlikte
+pos	Bu konuyu tekrar yineledi.	pl_tekrar_yinele	yineledi
+pos	Bizzat kendisi geldi.	pl_bizzat_kendisi	Bizzat
+pos	Mevcut olan belgeleri gönder.	pl_mevcut_olan	Mevcut
+pos	Yaklaşık olarak iki saat sürdü.	pl_yaklasik_olarak	Yaklaşık
+pos	Eski anıları hatırladım.	pl_eski_ani	Anıları
+pos	İlk önceliğimiz güvenlik.	pl_ilk_oncelik	Önceliğimiz
+pos	En nihayetinde anlaştık.	pl_en_nihayetinde	Sonunda
+pos	Şu an itibarıyla sistem açık.	pl_su_an_itibariyla	Şu an
+pos	Ne aradı ne de sormadı.	pl_ne_ne_olumsuz	
+pos	Yarın raporu yapıyor olacağım.	tr_future_continuous	yapacağım
+pos	Size yarın dönüyor olacağım.	tr_future_continuous	döneceğim
+pos	Toplantıda sizi bekliyor olacağız.	tr_future_continuous	bekleyeceğiz
+pos	Sorunu inceliyor olacağım.	tr_future_continuous	inceleyeceğim
+pos	Bu proje üzerinde çalışıyor olacağız.	tr_future_continuous	çalışacağız
+pos	Hafta sonu İzmir'e gidiyor olacağım.	tr_future_continuous	gideceğim
+pos	Bu konuda önemli gelişmeler oluyor olacak.	tr_future_continuous	olacak
+pos	Günün sonunda hedefe ulaştık.	tr_gunun_sonunda	Sonuçta
+pos	Eğitimde fark yaratmak istiyoruz.	tr_fark_yarat	fark oluşturmak
+pos	Zamanımızın daraldığı olduğu gerçeği ortada.	tr_oldugu_gercegi	
+pos	Tatil boyunca iyi vakit geçirdik.	tr_iyi_vakit	güzel vakit geçirdik
+pos	Gençlere şans vermek gerekir.	tr_sans_ver	fırsat vermek
+pos	Yarın bir toplantı gerçekleştireceğiz.	tr_toplanti_gercek	toplantı yapacağız
+pos	İyi bir iletişim gerçekleştirmek gerekir.	tr_iletisim_gercek	iletişim kurmak
+pos	Bir yazar olarak bu konuyu önemsiyorum.	tr_bir_olarak	Yazar olarak
+pos	Ciddi bir soruna sahip olmak zor.	tr_sahip_olmak	
+pos	Toplantıyı yarına set edelim.	tdk_set_etmek	ayarlayalım
+pos	Raporu check etmek gerekiyor.	tdk_check_etmek	kontrol etmek
+pos	E-postayı bana forward et.	tdk_forward_etmek	ilet
+pos	Belgeyi print edelim.	tdk_print_etmek	yazdıralım
+pos	Dosyayı hemen save et.	tdk_save_etmek	kaydet
+pos	Metni revize etmek lazım.	tdk_revize_etmek	gözden geçirmek
+pos	Bu teklifi okeyledik.	tdk_okeylemek	onayladık
+pos	Bana mail at.	tdk_mail_atmak	e-posta gönder
+pos	Sizin feedback önemli.	tdk_feedback	geri bildirim
+pos	Projenin deadline yaklaştı.	tdk_deadline	son tarih
+pos	Dersler online yapılıyor.	tdk_online	çevrim içi
+pos	Bu link bozuk.	tdk_link	bağlantı
+pos	Yeni laptop aldım.	tdk_laptop	dizüstü bilgisayar
+pos	Değerlendirme kriterlerimiz belli.	tdk_kriter	ölçütlerimiz
+pos	Farklı bir opsiyon deneyelim.	tdk_opsiyon	seçenek
+pos	Buluşma lokasyonu değişti.	tdk_lokasyon	konumu
+pos	Çok efektif bir yöntem.	tdk_efektif	etkili
+pos	Daha spesifik örnek ver.	tdk_spesifik	belirgin
+pos	Tüm detayları inceledik.	tdk_detay	ayrıntıları
+pos	Merhaba , nasılsın?	punct_space_before	,
+pos	Selam,nasılsın?	punct_space_after	, 
+pos	Fiyat % 25 arttı.	punct_percent_space	%25
+pos	İki  kelime arasında fazla boşluk.	punct_double_space	 
+pos	Bekliyorum...	punct_ellipsis	…
+pos	A -> B geçişi.	typo_r_arrow	→
+pos	A --> B geçişi.	typo_r_arrow	→
+pos	A <- B dönüşü.	typo_l_arrow	←
+pos	A <-> B çift yön.	typo_lr_arrow	↔
+pos	A => B sonuç.	typo_r_darrow	⇒
+pos	A <=> B eşdeğer.	typo_iff	⇔
+pos	x <= 5 olsun.	typo_le	≤
+pos	x >= 5 olsun.	typo_ge	≥
+pos	x != 0 olsun.	typo_ne	≠
+pos	Sonuç +/- 2 puan.	typo_pm	±
+pos	Sayı -1 olarak alındı.	typo_minus_unary	−1
+pos	Değer 5 - 3 olur.	typo_minus_bin	5 − 3
+pos	Oran 10/5 çıktı.	typo_div	10÷5
+pos	Kapasite 2x arttı.	typo_mult_suffix	2×
+pos	Çözünürlük 1920x1080 piksel.	typo_dim_mult	1920 × 1080
+pos	Çarpım 2*3 eşittir 6.	typo_mult_star	2 × 3
+pos	Yarım yani 1/2 oran.	typo_fraction	½
+pos	Ankara'nın havası soğuk.	typo_apostrophe	’
+pos	Bana 'merhaba' dedi.	tr_single_quote_outside	“merhaba”
+pos	Bana ‘merhaba’ dedi.	tr_single_quote_outside	“merhaba”
+pos	“Bana 'merhaba' dedi.”	typo_single_quote	‘merhaba’
+pos	Bana "Ali 'merhaba' dedi." dedi.	typo_double_quote	“Ali ‘merhaba’ dedi.”
+pos	Hava 10°C oldu.	typo_unit_nbsp	10 °C
+pos	Hava 10 °C oldu.	typo_unit_nbsp	10 °C
+pos	Ağırlık 5kg geldi.	typo_unit_nbsp	5 kg
+pos	Ağırlık 5 kg geldi.	typo_unit_nbsp	5 kg
+pos	Hız 100 km/sa oldu.	typo_unit_nbsp	100 km/sa
+pos	Bana "merhaba dünya" dedi.	typo_double_quote	“merhaba dünya”
+pos	Proje 2020-2024 arasında sürdü.	typo_en_dash	2020–2024
+pos	Bu konu - bildiğiniz gibi - önemli.	typo_em_dash	 — 
+pos	Bu konu -- bildiğiniz gibi -- önemli.	typo_em_dash	 — 
+pos	Tarih 2026-12-22 olarak kayıtlı.	typo_figure_dash	2026‒12‒22
+pos	Telefon: 0212-555-1234.	typo_figure_dash	0212‒555‒1234
+pos	Bu ürün (C) 2026 belgelidir.	typo_copyright	©
+pos	Marka (R) tescillidir.	typo_registered	®
+pos	Ürün adı TM olarak geçer.	typo_tm	™
+pos	Ali & Veli geldi.	tr_ampersand	ve
+pos	Bana ambulans çağırın.	dy_tdk_ambulans	cankurtaran
+pos	Bana ambülans çağırın.	dy_sp_ambulans	ambulans
+pos	Hastanede hasta nakil ambulansı bekliyor.	dy_pl_hasta_nakil_ambulansi	hasta nakil aracı
+pos	Ben yarın yapcam.	dy_gr_ses_dusmeli_cekimeki	yapacağım
+pos	Yarın gitcen mi?	dy_gr_ses_dusmeli_cekimeki	gideceksin
+pos	Ali bey geldi.	dy_cap_saygi_unvan	Ali Bey
+pos	5 ekim günü buluşalım.	dy_cap_tarih_ay	5 Ekim
+pos	TDK'ya sorduk.	dy_kisaltma_eki	TDK’ye
+pos	TCDD'nın treni gecikti.	dy_kisaltma_eki	TCDD’nin
+pos	Tedbiratlar alındı.	dy_pl_arapca_cift_cogul	Tedbirat
+pos	Makina bozuldu.	dy_sp_makine	Makine
+pos	Dakka bekledim.	dy_sp_dakka	Dakika
+pos	Aklı selim davranalım.	dy_gr_akli_selim	Aklıselim
+pos	Oran 3.2 oldu.	punct_decimal_comma	3,2
+neg	Yarın size döneceğim ve raporu inceleyeceğim.		
+neg	Her şey yolunda, bir şey söylemek istiyorum.		
+neg	Yavaş yavaş yürüdük ve adım adım ilerledik.		
+neg	Zaman zaman ara ara görüşürüz, tek tek anlattı.		
+neg	Bir bir saydı, renk renk çiçekler açtı, sık sık geldi.		
+neg	Dün geldi mi, okuyor musun, gördün mü?		
+neg	Saat 14:30’da buluşuyoruz, pi sayısı 3,14’tür.		
+neg	Ayrıntılar için https://example.com/a?x=1&y=2 adresine bakın.		
+neg	Ankara’nın havası “güzel” ve “soğuk” değil.		
+neg	Öğretmen “Şiirde ‘vatan’ kavramı öne çıkar.” dedi.		
+neg	Hava 10 °C, ağırlık 5 kg, hız 100 km/sa, ağ 5G.		
+neg	E-posta ve 2020–2024 aralığı, 2026‒12‒22 tarihi, 1920 × 1080.		
+neg	Ne aradı ne de sordu, ikisi de sustu.		
+neg	Hâlâ bekliyoruz ve çok mutluyuz.		
+neg	Fiyat %25 arttı, oran çok yüksek.		
+neg	Kitabı mağazaya iade ettim, sırrı sakladım.		
+neg	Mademki geldin, hâlbuki ben uyardım, oysaki erken çıkmıştı.		
+neg	Birkaç gün, birçok sorun, hiçbir iz, herhangi bir soru.		
+neg	Art arda üç gol attı, apar topar çıktılar, hoş geldiniz.		
+neg	Çevrim içi toplantıda geri bildirim paylaştık.		
+neg	Adres: kullanici@example.com, bellek 0xFF.		
+neg	Toplantı 22/12/2026 tarihinde yapılacak.		
+neg	Cirmi kadar yer yakar.		
+neg	Sürüm 2.1 çıktı.		
+neg	Bölüm 3.4 okundu.		
+neg	Skor 3.2 oldu.		
+neg	1.2. Giriş		
+neg	Tıklım tıklım doluydu.		
+neg	Rahat rahat oturduk.		
