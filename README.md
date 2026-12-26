@@ -1,6 +1,6 @@
-# turkish-grammar-checker
+# Turkish Grammar Checker
 
-Zero-Java Python-UNO (Lightproof) Turkish grammar and style checker for LibreOffice covering TDK spelling, punctuation, pleonasms, translationese ("çeviri kokan Türkçe" / "güzel dil kullanımı"), and TDK Turkish equivalents for common foreign/corporate expressions.
+Zero-Java Python-UNO (Lightproof) Turkish grammar and style checker for LibreOffice covering TDK spelling, punctuation, pleonasms, translationese (“çeviri kokan Türkçe” / “güzel dil kullanımı”), and TDK Turkish equivalents for common foreign/corporate expressions.
 
 ## Layout
 
