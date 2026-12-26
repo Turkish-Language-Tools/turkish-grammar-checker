@@ -2212,6 +2212,18 @@ RE_DUP_WORD = re.compile(
 RE_SPACE_BEFORE_PUNCT = re.compile(r"(?<=\S)[ \t]+([,.;:!?])")
 RE_MISSING_SPACE_AFTER_PUNCT = re.compile(r"([,;:])(?=[A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])")
 RE_PERCENT_SPACE = re.compile(r"%[ \t]+(\d+)")
+RE_PERCENT_AFTER = re.compile(
+    r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ0-9.,%])(\d+(?:[.,]\d+)?)[ \t]*%(?![0-9A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])"
+)
+# Non-sentence-ending lowercase Turkish prose & unit abbreviations that should not be
+# followed by a Title-case word (single-letter unit symbols require a preceding digit so
+# middle initials like 'Ahmet M. Kaya' are never flagged).
+RE_ABBR_UPPER_AFTER = re.compile(
+    r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])"
+    r"(?:([vV][bs]|[vV]d|[öÖ]rn|[yY]y|san|dk|sn|sa|gr|kg|mg|km|cm|mm|lt|ml|cl|dl|kr|tl)|(?<=\d)\s*(m|g|t))"
+    r"\.[ \t]+([A-ZÇĞİÖŞÜ][a-zçğıöşüâîû]+)"
+    r"(?![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])"
+)
 RE_DOUBLE_SPACE = re.compile(r"(?<=\S)[ \t]{2,}(?=\S)")
 RE_ELLIPSIS = re.compile(r"(?<!\.)\.\.\.(?!\.)")
 
@@ -2743,6 +2755,30 @@ def check_paragraph(text):
             "Tarih aralığı çizgisi: ‘–’",
             "Tarih ve sayı aralıklarında kısa çizgi (-) yerine orta çizgi (–, U+2013) kullanılır.",
             [f"{m.group(1)}\u2013{m.group(2)}"],
+        )
+    for m in RE_PERCENT_AFTER.finditer(text):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        num = m.group(1).replace(".", ",")
+        add(
+            m.start(), m.end(),
+            "punct_percent_after", "punctuation",
+            "Türkçede ‘%’ işareti sayıdan önce yazılır",
+            f"TDK kuralına göre yüzde işareti sayıdan önce ve bitişik yazılır (örn. %{num}).",
+            [f"%{num}"],
+        )
+    # Capital letter right after lowercase prose/unit abbreviations (e.g. 'vb. Meyveler', '5 dk. Sonra').
+    for m in RE_ABBR_UPPER_AFTER.finditer(text):
+        if _overlaps((m.start(3), m.end(3)), url_spans):
+            continue
+        abbr = m.group(1) or m.group(2)
+        next_word = m.group(3)
+        add(
+            m.start(3), m.end(3),
+            "punct_abbr_lowercase", "punctuation",
+            f"‘{abbr}.’ kısaltmasından sonra küçük harf gelir",
+            f"‘{abbr}.’ cümleyi bitirmediğinden özel ad olmayan sonraki sözcük küçük harfle başlamalıdır.",
+            [tr_lower(next_word)],
         )
     for m in RE_DECIMAL_DOT.finditer(text_lower):
         if _overlaps((m.start(), m.end()), url_spans):

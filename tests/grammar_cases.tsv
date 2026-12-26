@@ -81,6 +81,16 @@ pos	Tüm detayları inceledik.	tdk_detay	ayrıntıları
 pos	Merhaba , nasılsın?	punct_space_before	,
 pos	Selam,nasılsın?	punct_space_after	, 
 pos	Fiyat % 25 arttı.	punct_percent_space	%25
+pos	Fiyat 25% arttı.	punct_percent_after	%25
+pos	Fiyat 25 % arttı.	punct_percent_after	%25
+pos	Oran 2,5% oldu.	punct_percent_after	%2,5
+pos	Oran 2.5 % oldu.	punct_percent_after	%2,5
+pos	Elma, armut vb. Meyveler aldık.	punct_abbr_lowercase	meyveler
+pos	Kalem, defter vs. Aldım.	punct_abbr_lowercase	aldım
+pos	Örn. Kitap ve defter.	punct_abbr_lowercase	kitap
+pos	2 san. Bekledi.	punct_abbr_lowercase	bekledi
+pos	5 dk. Sonra gelirim.	punct_abbr_lowercase	sonra
+pos	10 cm. Uzunluğunda bir ip.	punct_abbr_lowercase	uzunluğunda
 pos	İki  kelime arasında fazla boşluk.	punct_double_space	 
 pos	Bekliyorum...	punct_ellipsis	…
 pos	A -> B geçişi.	typo_r_arrow	→
@@ -163,3 +173,9 @@ neg	Skor 3.2 oldu.
 neg	1.2. Giriş		
 neg	Tıklım tıklım doluydu.		
 neg	Rahat rahat oturduk.		
+neg	Elma, armut vb. meyveler aldık.		
+neg	Kalem, defter vs. aldım.		
+neg	Dr. Ahmet ve Prof. Ayşe geldi.		
+neg	Ahmet M. Kaya toplantıya katıldı.		
+neg	Çev. Mehmet Demir tarafından hazırlandı.		
+neg	Örn. TDK sözlüğü incelendi.		
