@@ -131,6 +131,63 @@ pos	II Dünya Savaşı sırasında.	roman_missing_dot	II.
 pos	XIV.yüzyıl edebiyatı.	roman_space_after_dot	XIV. 
 pos	II.’nci Dünya Savaşı.	roman_dot_apostrophe	II’nci
 pos	IV.'üncü bölümde.	roman_dot_apostrophe	IV’üncü
+pos	Resmi gazete yayınlandı.	nispet_i_missing	Resmî
+pos	Resmi tatil başladı.	nispet_i_missing	Resmî
+pos	Milli Eğitim Bakanlığı duyurdu.	nispet_i_missing	Millî
+pos	Milli Takımımız kazandı.	nispet_i_missing	Millî
+pos	Bu sürecin millileşmesi önemli.	nispet_i_missing	millîleşmesi
+pos	Dini bayram yaklaşıyor.	nispet_i_missing	Dinî
+pos	Askeri üs kuruldu.	nispet_i_missing	Askerî
+pos	İlmi çalışma yayımlandı.	nispet_i_missing	İlmî
+pos	İlmi ve teknik çalışma.	nispet_i_missing	İlmî
+pos	Resmi ve özel kurumlar.	nispet_i_missing	Resmî
+pos	Tarihi eser bulundu.	nispet_i_missing	Tarihî
+pos	Fikri mülkiyet hakları.	nispet_i_missing	Fikrî
+pos	Edebi eserler incelendi.	nispet_i_missing	Edebî
+pos	Ali’nin resmî çok güzel.	nispet_i_extra	resmi
+pos	Duvardaki resmî astı.	nispet_i_extra	resmi
+pos	İslam dinî yayıldı.	nispet_i_extra	İslam dini
+pos	İslam dinî çok yaygındır.	nispet_i_extra	İslamî
+pos	İslam dinî kuralları.	nispet_i_extra	İslam dini
+pos	Türk tarihî boyunca sürdü.	nispet_i_extra	tarihi
+pos	Türk askerî geldi.	nispet_i_extra	askeri
+pos	Fizik ilmî çok derin.	nispet_i_extra	ilmi
+pos	Tarih ilmî önemlidir.	nispet_i_extra	ilmi
+pos	Onun ilmî çok geniştir.	nispet_i_extra	ilmi
+pos	Hukuki süreç başladı.	nispet_i_missing	Hukukî
+pos	Siyasi parti lideri konuştu.	nispet_i_missing	Siyasî
+pos	Akli denge bozuldu.	nispet_i_missing	Aklî
+pos	Nakli ilimler okundu.	nispet_i_missing	Naklî
+pos	Şahsi görüşümü belirttim.	nispet_i_missing	Şahsî
+pos	Asli görevini yaptı.	nispet_i_missing	Aslî
+pos	Zihni gelişim önemlidir.	nispet_i_missing	Zihnî
+pos	Bedeni çaba gerekiyor.	nispet_i_missing	Bedenî
+pos	Ferdi haklar korunur.	nispet_i_missing	Ferdî
+pos	Ahlaki değerler yaşatılır.	nispet_i_missing	Ahlakî
+pos	Maddi destek sağlandı.	nispet_i_missing	Maddî
+pos	Manevi değerler önemli.	nispet_i_missing	Manevî
+pos	Ticari faaliyet arttı.	nispet_i_missing	Ticarî
+pos	İdari işlem iptal edildi.	nispet_i_missing	İdarî
+pos	İktisadi büyüme sürdü.	nispet_i_missing	İktisadî
+pos	Mali kriz derinleşti.	nispet_i_missing	Malî
+pos	Sınai mülkiyet hakları.	nispet_i_missing	Sınaî
+pos	Hayati önem taşıyor.	nispet_i_missing	Hayatî
+pos	Ciddi sorun çıktı.	nispet_i_missing	Ciddî
+pos	Fiili durum değişti.	nispet_i_missing	Fiilî
+pos	Kanuni süre doldu.	nispet_i_missing	Kanunî
+pos	Kısmi çözüm bulundu.	nispet_i_missing	Kısmî
+pos	Mahalli idare güçlendi.	nispet_i_missing	Mahallî
+pos	Merkezi yönetim karar aldı.	nispet_i_missing	Merkezî
+pos	Şekli şartlar sağlandı.	nispet_i_missing	Şeklî
+pos	Organ naklî yapıldı.	nispet_i_extra	nakli
+pos	Şehir merkezî çok kalabalık.	nispet_i_extra	merkezi
+pos	İlaç sanayî gelişiyor.	nispet_i_extra	sanayii
+pos	En büyük hayalî gerçekleşti.	nispet_i_extra	hayali
+pos	Olay mahallî incelendi.	nispet_i_extra	mahalli
+pos	Ailenin ferdî olarak geldi.	nispet_i_extra	ferdi
+pos	Bunun şeklî değişti.	nispet_i_extra	şekli
+pos	Çocuğun zihnî çok açık.	nispet_i_extra	zihni
+pos	Onun bedenî yorgun.	nispet_i_extra	bedeni
 pos	Bana ‘merhaba’ dedi.	tr_single_quote_outside	“merhaba”
 pos	“Bana 'merhaba' dedi.”	typo_single_quote	‘merhaba’
 pos	Bana "Ali 'merhaba' dedi." dedi.	typo_double_quote	“Ali ‘merhaba’ dedi.”
@@ -254,6 +311,12 @@ neg	Evdeki masadaki Türkiye’deki benimki seninki Ali’ninki.
 neg	Haseki Hastanesi ve imsaki bilgiler doğrudur.		
 neg	II. Dünya Savaşı, XVIII. yüzyıl, XXI. yy., IV. Murat, İ. Yılmaz.		
 neg	II’nci yüzyıl ve IV’üncü bölüm doğru yazılmıştır.		
+neg	Ali’nin resmi duvarda, Atatürk’ün resmi çok güzel.		
+neg	İslam dini, İslamî kurallar, Türk askeri, fizik ilmi, Türk tarihi önemlidir.		
+neg	Organ nakli yapıldı, spor merkezi açıldı, ilaç sanayii gelişiyor.		
+neg	En büyük hayali gerçekleşti, yüzünün şekli değişti, yalnızlık hissi verdi.		
+neg	Resmî gazete, millî takım, dinî bayram, askerî okul, tarihî eser, ilmî çalışma.		
+neg	Onun fikri çok iyi, son kullanma tarihi geçti.		
 neg	E-posta ve 2020–2024 aralığı, 2026‒12‒22 tarihi, 1920 × 1080.		
 neg	Ne aradı ne de sordu, ikisi de sustu.		
 neg	Hâlâ bekliyoruz ve çok mutluyuz.		
