@@ -115,6 +115,61 @@ pos	Bana 'merhaba' dedi.	tr_single_quote_outside	“merhaba”
 pos	Bana ‘merhaba’ dedi.	tr_single_quote_outside	“merhaba”
 pos	“Bana 'merhaba' dedi.”	typo_single_quote	‘merhaba’
 pos	Bana "Ali 'merhaba' dedi." dedi.	typo_double_quote	“Ali ‘merhaba’ dedi.”
+pos	Türkiye’dede böyle oldu.	deda_merged_double	Türkiye’de de
+pos	Ankara’dada kar yağdı.	deda_merged_double	Ankara’da da
+pos	Evdede kimse yok.	deda_merged_double	Evde de
+pos	Okuldada aynı sorun var.	deda_merged_double	Okulda da
+pos	Sokaktada kalabalık vardı.	deda_merged_double	Sokakta da
+pos	İştede durum aynı.	deda_merged_double	İşte de
+pos	Ali ve Ahmet te geldi.	dy_gr_baglac_te_ta	Ahmet de
+pos	Masada kitap ta var.	dy_gr_baglac_te_ta	kitap da
+pos	Sırada üç te değil beş kişi vardı.	dy_gr_baglac_te_ta	üç de
+pos	Bunu yapıp ta gitmiş.	dy_gr_baglac_te_ta	yapıp da
+pos	Gelmiş te ne olmuş.	dy_gr_baglac_te_ta	Gelmiş de
+pos	Kitapda hata var.	deda_voiceless_merged	Kitapta
+pos	Sokakda yürüdüm.	deda_voiceless_merged	Sokakta
+pos	Gelmişde söylememiş.	deda_voiceless_merged	Gelmiş de
+pos	Çokda güzel olmuş.	deda_voiceless_merged	Çok da
+pos	Yinede geldim.	deda_baglac_bitisik	Yine de
+pos	Belkide öyledir.	deda_baglac_bitisik	Belki de
+pos	Ölsemde gitmem.	deda_baglac_bitisik	Ölsem de
+pos	Kalsamda fark etmez.	deda_baglac_bitisik	Kalsam da
+pos	Olsakta olmasakta.	deda_baglac_bitisik	Olsak da
+pos	Geliyorda neden?	deda_baglac_bitisik	Geliyor da
+pos	Yaptımda beğenmediler.	deda_baglac_bitisik	Yaptım da
+pos	Türkiye’ de kaldım.	deda_ayri_hal_eki	Türkiye’de
+pos	Bun da sorun var.	deda_ayri_hal_eki	Bunda
+pos	Bu konunun arasın da kaldım.	deda_ayri_hal_eki	arasında
+pos	Ben da geldim.	deda_vowel_harmony	de
+pos	O de gitti.	deda_vowel_harmony	da
+pos	Bu de güzelmiş.	deda_vowel_harmony	da
+pos	Geldi da söylemedi.	deda_vowel_harmony	de
+pos	İlla ki gideceğim.	ki_illaki	İllaki
+pos	Çünki vaktim yok.	ki_cunku	Çünkü
+pos	Tabiki gelirim.	ki_tabiiki	Tabii ki
+pos	Tabi ki öyle.	ki_tabiiki	Tabii ki
+pos	Dün ki maç güzeldi.	ki_zaman_harmony	Dünkü
+pos	Bugünki toplantı ertelendi.	ki_zaman_harmony	Bugünkü
+pos	Bu günkü hava soğuk.	ki_zaman_harmony	Bugünkü
+pos	Öbür ki kapı açık.	ki_zaman_harmony	Öbürkü
+pos	Yarın ki derse gel.	ki_ayri_ek	Yarınki
+pos	Şimdi ki durum iyi.	ki_ayri_ek	Şimdiki
+pos	Önce ki raporu okudum.	ki_ayri_ek	Önceki
+pos	Evde ki çocuklar uyuyor.	ki_ayri_ek	Evdeki
+pos	Masada kiler bana ait.	ki_ayri_ek	Masadakiler
+pos	Türkiye’de ki durum farklı.	ki_ayri_ek	Türkiye’deki
+pos	Benim ki daha güzel.	ki_ayri_ek	Benimki
+pos	Senin kiler yeni.	ki_ayri_ek	Seninkiler
+pos	Ali’nin ki bozuldu.	ki_ayri_ek	Ali’ninki
+pos	Demekki gelmeyecek.	ki_baglac_bitisik	Demek ki
+pos	Elbetteki doğru.	ki_baglac_bitisik	Elbette ki
+pos	Varki bir bildiği var.	ki_baglac_bitisik	Var ki
+pos	Ona dediki gel.	ki_baglac_bitisik	dedi ki
+pos	Biliyorki yapabilir.	ki_baglac_bitisik	Biliyor ki
+pos	Açıktırki bu yanlış.	ki_baglac_bitisik	Açıktır ki
+pos	Demişki gelecek.	ki_baglac_bitisik	Demiş ki
+pos	Olmalıki gidelim.	ki_baglac_bitisik	Olmalı ki
+pos	Olsaki gelse.	ki_baglac_bitisik	Olsa ki
 pos	Hava 10°C oldu.	typo_unit_nbsp	10 °C
 pos	Hava 10 °C oldu.	typo_unit_nbsp	10 °C
 pos	Ağırlık 5kg geldi.	typo_unit_nbsp	5 kg
@@ -167,6 +222,17 @@ neg	Ankara’nın havası “güzel” ve “soğuk” değil.
 neg	Öğretmen “Şiirde ‘vatan’ kavramı öne çıkar.” dedi.		
 neg	Hava 10 °C, ağırlık 5 kg, hız 100 km/sa, ağ 5G.		
 neg	İngilizce birimler 100 km/h, 5 kWh, 100 Mbps, 10 B/s, 5 s⁻¹.		
+neg	Türkiye’de de durum böyle, Ankara’da da yağmur var.		
+neg	Caddede yürüdük, maddede hata var, üniversitede okuyor.		
+neg	Ortada durdu, ifadede yanlış var, odada kimse yok, stada girdik.		
+neg	Bunu ta baştan söyledim, saat de geçti, hayal de kurma.		
+neg	Piyasada fiyatlar arttı, hayatımda ilk kez gördüm, nakde çevirdi.		
+neg	Uhde ve ukde sözcükleri doğrudur, dede de geldi.		
+neg	Mademki geldin, hâlbuki oysaki sanki meğerki çünkü belki illaki.		
+neg	Tabii ki, elbette ki, demek ki, kaldı ki, dünkü, bugünkü, öbürkü.		
+neg	De ki bana gerçeği, bilin ki bu zor, bakın ki ne oldu.		
+neg	Evdeki masadaki Türkiye’deki benimki seninki Ali’ninki.		
+neg	Haseki Hastanesi ve imsaki bilgiler doğrudur.		
 neg	E-posta ve 2020–2024 aralığı, 2026‒12‒22 tarihi, 1920 × 1080.		
 neg	Ne aradı ne de sordu, ikisi de sustu.		
 neg	Hâlâ bekliyoruz ve çok mutluyuz.		

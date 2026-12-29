@@ -1083,8 +1083,10 @@ RAW_RULES = [
     ("ki_oysaki", "grammar", r"oysa\s+ki", "‘oysaki’ bitişik yazılır", "Kalıplaşmış bağlaç ‘oysaki’ bitişik yazılır (TDK).", lambda m: ["oysaki"]),
     ("ki_sanki", "grammar", r"san\s+ki", "‘sanki’ bitişik yazılır", "Kalıplaşmış bağlaç ‘sanki’ bitişik yazılır (TDK).", lambda m: ["sanki"]),
     ("ki_megerki", "grammar", r"meğer\s+ki", "‘meğerki’ bitişik yazılır", "Kalıplaşmış bağlaç ‘meğerki’ bitişik yazılır (TDK).", lambda m: ["meğerki"]),
-    ("ki_cunku", "grammar", r"çün\s+k[iü]", "‘çünkü’ bitişik yazılır", "Kalıplaşmış bağlaç ‘çünkü’ bitişik yazılır (TDK).", lambda m: ["çünkü"]),
+    ("ki_cunku", "grammar", r"(?:çün\s+k[iü]|çünki)", "‘çünkü’ bitişik yazılır", "Kalıplaşmış bağlaç ‘çünkü’ bitişik yazılır (TDK).", lambda m: ["çünkü"]),
     ("ki_belki", "grammar", r"bel\s+ki", "‘belki’ bitişik yazılır", "Kalıplaşmış bağlaç ‘belki’ bitişik yazılır (TDK).", lambda m: ["belki"]),
+    ("ki_illaki", "grammar", r"ill[aâ]\s+ki", "‘illaki’ bitişik yazılır", "Kalıplaşmış bağlaç ‘illaki’ bitişik yazılır (TDK).", lambda m: ["illaki"]),
+    ("ki_tabiiki", "grammar", r"(?:tabi{1,2}ki|tabi\s+ki)", "‘tabii ki’ olarak ayrı yazılır", "‘Tabii’ çift ‘i’ ile yazılır ve bağlaç olan ‘ki’ ayrı bırakılır (TDK).", lambda m: ["tabii ki"]),
     ("ki_neki", "grammar", r"neki", "‘ne ki’ ayrı yazılır", "Bağlaç olan ‘ki’ burada ayrı yazılmalıdır.", lambda m: ["ne ki"]),
     ("ki_iyiki", "grammar", r"iyiki", "‘iyi ki’ ayrı yazılır", "Bağlaç olan ‘ki’ burada ayrı yazılmalıdır.", lambda m: ["iyi ki"]),
 
@@ -1428,7 +1430,6 @@ DIL_YARESI_RULES = (
     ('dy_tdk_sat_viski', 'turkish_word', '(?:(?:bir|iki|üç|dört|beş|\\d+)\\s+şat\\s+(?:viski|tekila|votka|cin|rom|likör|konyak|espresso|kahve|içki|at[a-zçğıöşü]*|iç[a-zçğıöşü]*)|şat\\s+(?:viski|tekila|votka|cin|rom|likör|konyak|espresso|bardak|bardağı))', "'Şat' yerine 'tek' veya 'bir ölçü' kullanın.", "İngilizce 'shot' sözcüğünü okunduğu gibi 'şat' biçiminde yazmak yanlıştır; Türkçe karşılığı olan 'tek' veya 'bir ölçü' kullanılmalıdır.", ()),
     ('dy_st_muhtac_i_himmet_dede', 'style', 'kendisi\\s+himmete\\s+muhta[cç]\\s+bir\\s+dede', "Kalıplaşmış sözün doğrusu 'kendisi muhtac-ı himmet bir dede'dir.", "Kalıplaşmış özdeyiş alıntılanırken söz dizimi bozulmamalıdır; dizenin doğrusu 'Kendisi muhtac-ı himmet bir dede, nerde kaldı gayriye himmet ede'dir.", ('kendisi muhtac-ı himmet bir dede',)),
     ('dy_gr_sayilar_bitisik', 'grammar', '(?:on|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan)(?:bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz)(?:[ıiuü]?nc[ıiuü]|l[ae]r)?(?:[ıiuü]nd[ae]n?|d[ae]n?|t[ae]n?|y[ae]|[ae]|[yıiuü]|[ns][ıiuü]n?)?', 'Birden fazla kelimeden oluşan sayılar ayrı yazılır.', "Ticari belgelerdeki para tutarları dışında birden fazla kelimeden oluşan sayılar ayrı yazılır (ör. 'on üç', 'yirmi beş').", ()),
-    ('dy_gr_sart_kipi_da_de_bitisik', 'grammar', '(?:(?:ol|kal|yap|al|bul|bak|çalış)(?:ma)?sa(?:m|n|k|nız|lar)?da|(?:ol|kal|yap|al|bul|bak|çalış)(?:ma)?sakta|(?:öl|gel|git|et|bil|gör|ver|iste|söyle)(?:me)?se(?:m|n|k|niz|ler)?de|(?:öl|gel|git|et|bil|gör|ver|iste|söyle)(?:me)?sekte)', "Bağlaç olan 'da/de' fiilden ayrı yazılır.", "Bağlaç olan 'da/de' her zaman ayrı yazılır; şart kipindeki fiillere bitişik ('ölsemde', 'kalsamda', 'olsada') yazılması yazım yanlışıdır.", ()),
     ('dy_tdk_iskelet_anahtar', 'turkish_word', '[ii]skelet\\s+anahtar[a-zçğıöşü]*', "'İskelet anahtar' yerine 'maymuncuk' kullanın.", "İngilizce 'skeleton key' ifadesinin birebir çevirisi olan 'iskelet anahtar' yerine Türkçedeki gerçek karşılığı 'maymuncuk' kullanılmalıdır.", ('maymuncuk',)),
     ('dy_tw_farzimuhal', 'turkish_word', 'farz-?[ıi]\\s*mahal[a-zçğıöşüâîû]*', '"farzı mahal" yerine "farzımuhal" yazılmalıdır.', '"Mahal" yer anlamına gelir; "olamaz, imkânsız" anlamındaki "muhal" sözcüğüyle kurulan deyiş bitişik olarak "farzımuhal" biçiminde yazılır.', ('farzımuhal',)),
     ('dy_st_yakilan_kulleri', 'style', 'yakılan\\s+küller(?:i(?:n[ei]|nd[ae]n?|nin)?)?', "Sıfatı doğru ögeye bağlayın ('yakılan [kişinin] külleri').", "Kül yakılmaz, ceset yakılır; sıfatın yanlış yere konmasıyla 'yakılan külleri' demek mantık ve anlatım hatasıdır ('yakılan merhumun külleri' denmelidir).", ()),
@@ -1581,7 +1582,6 @@ DIL_YARESI_RULES = (
     ('dy_ispat', 'grammar', 'ıspat(?!ula)[a-zçğıöşü]*', '‘ispat’ (ince i ile)', 'TDK’ye göre doğru yazımı ‘ispat’tır (‘ıspat’ değil).', ('ispat',)),
     ('dy_pl_bay_bey', 'pleonasm', 'bay\\s+[a-zçğıöşü]{2,}(?:\\s+[a-zçğıöşü]{2,})?\\s+bey', '"Bay ... Bey" çift hitabından kaçının.', '"Bay" ve "Bey" saygı sözleri birlikte kullanılmamalı, "Bey" veya "Hanım" sözü ismin sonuna getirilmelidir.', ('... Bey',)),
     ('dy_tdk_toilets', 'turkish_word', '(?:wc\\s*/\\s*)?toilets', '"toilets" yerine "tuvalet" kullanın.', 'Yabancı "WC/toilets" veya "toilets" yerine Türkçe "tuvalet" veya "hela" kullanılmalıdır.', ('tuvalet', 'hela')),
-    ('dy_gr_baglac_te_ta', 'grammar', '(?:[a-zçğıöşü]*[eiöü][^aeıioöuü\\s]*[fstkçşhp]\\s+te|(?:kırk|altmış|yok|çok|artık|[a-zçğıöşü]{2,}(?:[ıu]p|sak|acak))\\s+ta)', 'Bağlaç olan "de/da" ayrı yazılırken "te/ta" olmaz.', 'Bağlaç olan "de/da" kendinden önceki kelimeden ayrı yazılır ve sertleşerek "te/ta" biçimine dönüşmez; hal eki ise bitişik yazılır.', ('de', 'da')),
     ('dy_typo_lagir_lugur', 'grammar', '(?:lağ[ıu]r\\s+luğur|lagur\\s+lugur|lagır\\s+luğur|lağır\\s+lugur)', 'Doğru yazım "lagır lugur"dur.', 'Anlamsız sesler çıkarma anlamındaki deyimin doğru yazımı "lagır lugur"dur ("lagur lugur" veya "lağır luğur" değil).', ('lagır lugur',)),
     ('dy_suistimal', 'grammar', 'suiistimal[a-zçğıöşü]*', '‘suistimal’ (tek i ile)', 'TDK’ye göre bu sözcük tek ‘i’ ile ‘suistimal’ biçiminde yazılır.', ('suistimal',)),
     ('dy_typo_sutyen', 'grammar', 'sutyen[a-zçğıöşü]*', '"sutyen" yerine "sütyen" yazılmalıdır.', 'TDK yazım kurallarına göre kelimenin doğru yazımı "sutyen" değil "sütyen"dir.', ('sütyen',)),
@@ -2208,6 +2208,293 @@ RE_DUP_WORD = re.compile(
     re.UNICODE,
 )
 
+# --- Turkish -de/-da / de/da / te/ta rules & guards ---
+_APOS_CHARS = ("'", "\u2019", "\u2018")
+_VOICELESS_STR = "fstkçşhp"
+
+# Whole words and true base noun stems ending in -de/-da/-te/-ta that legitimately take
+# locative -de/-da/-te/-ta (so 'caddede', 'maddede', 'odada', 'ortada', 'üniversitede' are safe).
+_DEDA_DOUBLE_WHOLE_EXCL = frozenset({
+    "dede", "dada", "büyükdede", "karadede", "aydede", "stada", "ötede",
+})
+_LOC_DEDA_BASE_STEMS = frozenset({
+    # -de
+    "abide", "akide", "arbede", "belde", "bide", "cadde", "dide", "efende", "elvede",
+    "gövde", "güzide", "ifade", "iğde", "irade", "kaide", "kaside", "madde", "mide",
+    "müjde", "müsaade", "perde", "pide", "sade", "bade", "vade", "vadede", "zade",
+    "alelade", "alelâde",
+    # -da
+    "ada", "ajanda", "anakonda", "bada", "dava", "dâvâ", "elveda", "fayda", "gıda",
+    "iddia", "konda", "moda", "müdafaa", "oda", "sada", "seda", "sevda", "veda",
+    # -te
+    "acente", "aktivite", "beste", "çete", "çifte", "dekolte", "deste", "gazete",
+    "kalite", "kapasite", "komite", "köfte", "liste", "nükte", "otorite", "realite",
+    "reçete", "ünite", "üniversite",
+    # -ta
+    "balata", "balta", "cunta", "çanta", "hafta", "harita", "hasta", "kıta", "kota",
+    "lokanta", "nota", "pafta", "pasta", "pata", "posta", "rota", "salata", "sigorta",
+    "tahta", "usta", "yumurta", "orta",
+})
+_LOC_DEDA_STEM_SUFFIX_EXCL = ("zede", "zade", "site", "lite", "rite", "mite", "nite", "vite", "zite")
+
+RE_MERGED_DEDA_APOS = re.compile(
+    r"([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ0-9]+)(['\u2019\u2018])(de|da|te|ta)(de|da)" + WORD_BOUND_R,
+    re.UNICODE,
+)
+RE_MERGED_DEDA = re.compile(
+    WORD_BOUND_L + r"([a-zçğıöşüâîû]{2,})(dede|dada|tede|tada)" + WORD_BOUND_R,
+    re.UNICODE,
+)
+
+# Separate 'te'/'ta' after voiceless consonant (bağlaç 'de/da' never undergoes hardening).
+RE_BAGLAC_TE_TA = re.compile(
+    WORD_BOUND_L
+    + r"([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ0-9]+[" + _VOICELESS_STR + r"])[ \t]+(te|ta)"
+    + WORD_BOUND_R,
+    re.UNICODE,
+)
+# Metalinguistic uses ('te harfi', 'ta eki') and real Turkish adverbial 'ta' ('ta ki', 'ta baştan' ... 'ta ... kadar').
+RE_TA_ADVERB_AFTER = re.compile(
+    r"^[ \t]+(?:ki\b|baştan\b|başına\b|uzak|eski|kendisi|o[ \t]+zaman|bu[ \t]+zaman|"
+    r"bugün|dün|sabah|akşam|yukarı|aşağı|içer|dışar|ger[iı]|iler[iı]|"
+    r"çocukluk|gençlik|yıllar|asır|yüzyıl|oralar|buralar|şuralar|buradan\b|oradan\b|şuradan\b|nereden\b)",
+    re.IGNORECASE,
+)
+RE_TETA_META_AFTER = re.compile(r"^[ \t]+(?:harfi\b|sesi\b|eki\b|bağlacı\b)", re.IGNORECASE)
+_TETA_CONJ_ONLY = frozenset({"çok", "yok", "artık", "kırk", "altmış", "pek", "hiç", "ancak", "fakat"})
+_TETA_GERUND_ENDINGS = ("ıp", "ip", "up", "üp", "arak", "erek", "mak", "mek", "miş", "mış", "muş", "müş", "sek", "sak")
+
+# Voiceless consonant + merged 'de'/'da' (locative MUST be -te/-ta; conjunction is separate 'de'/'da').
+RE_DEDA_VOICELESS_MERGED = re.compile(
+    WORD_BOUND_L
+    + r"([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ]+[" + _VOICELESS_STR + r"])(de|da)"
+    + WORD_BOUND_R,
+    re.UNICODE,
+)
+_VOICELESS_DEDA_EXCL = frozenset({
+    "ahde", "akda", "akde", "başde", "istihda", "kasde", "mısda", "nakde",
+    "uhde", "ukde", "vahde",
+})
+
+# High-precision merged conjunction 'de/da' (non-verb fixed forms + inflected finite verbs).
+_MERGED_BAGLAC_MAP = {
+    "yinede": "yine de",
+    "genede": "gene de",
+    "belkide": "belki de",
+    "sadecede": "sadece de",
+    "zatende": "zaten de",
+    "henüzde": "henüz de",
+    "sankide": "sanki de",
+    "hattada": "hatta da",
+    "acabada": "acaba da",
+    "keşkede": "keşke de",
+    "pekide": "peki de",
+    "çünküde": "çünkü de",
+    "böylede": "böyle de",
+    "öylede": "öyle de",
+    "şöylede": "şöyle de",
+    "eğerde": "eğer de",
+    "yoksada": "yoksa da",
+    "hâlâda": "hâlâ da",
+    "isede": "ise de",
+    "bilede": "bile de",
+    "kide": "ki de",
+    "dahide": "dahi de",
+    "amada": "ama da",
+    "şuda": "şu da",
+}
+RE_MERGED_BAGLAC_FIXED = re.compile(
+    WORD_BOUND_L + r"(" + "|".join(sorted(_MERGED_BAGLAC_MAP, key=len, reverse=True)) + r")" + WORD_BOUND_R,
+    re.UNICODE,
+)
+# Finite conditional verbs (-se/-sa + person + de/da, plus -sakta/-sekte) — guarded against real nouns.
+RE_MERGED_BAGLAC_COND = re.compile(
+    WORD_BOUND_L
+    + r"([a-zçğıöşüâîû]{2,}(?:se(?:m|n|k|ler|niz)?|sa(?:m|n|k|lar|nız)?))(de|da|te|ta)"
+    + WORD_BOUND_R,
+    re.UNICODE,
+)
+_MERGED_BAGLAC_COND_EXCL = frozenset({
+    "aksede", "bahsede", "hapsede", "hissede", "lisede", "masada", "piyasada",
+    "yasada", "kasada", "tasada", "arsada", "bursada", "insanda", "sada", "sanda",
+    "sende", "köşede", "kösede", "kasede", "mesada", "büsede", "nefsede",
+})
+# Progressive -yor verbs + optional person + da (no Turkish noun ends in -yorda/-yorumda...).
+RE_MERGED_BAGLAC_YOR = re.compile(
+    WORD_BOUND_L
+    + r"([a-zçğıöşüâîû]{2,}yor(?:um|sun|uz|sunuz|lar)?)(da)"
+    + WORD_BOUND_R,
+    re.UNICODE,
+)
+# Curated common past-tense verb stems + person + de/da (avoids nouns like 'hayatımda').
+_SAFE_PAST_VERBS_E = (
+    "geldi", "gitti", "gördü", "verdi", "bildi", "söyledi", "istedi", "bekledi",
+    "dinledi", "izledi", "döndü", "düştü", "geçti", "seçti", "sevdi", "içti",
+    "bitti", "öldü", "güldü", "sürdü", "üzdü", "etti", "dedi", "yedi",
+)
+_SAFE_PAST_VERBS_A = (
+    "yaptı", "aldı", "kaldı", "oldu", "baktı", "çıktı", "buldu", "durdu", "sordu",
+    "okudu", "yazdı", "anladı", "başladı", "oturdu", "kalktı", "duydu", "koştu",
+    "attı", "tuttu", "sattı", "unuttu", "konuştu", "çalıştı", "koydu",
+    "bıraktı", "vurdu", "kurdu", "kaçtı", "yattı", "uyudu", "taşıdı", "kazandı",
+)
+RE_MERGED_BAGLAC_PAST = re.compile(
+    WORD_BOUND_L
+    + r"(?:((?:" + "|".join(_SAFE_PAST_VERBS_E) + r")(?:m|n|k|niz|ler)?)(de)"
+    + r"|((?:" + "|".join(_SAFE_PAST_VERBS_A) + r")(?:m|n|k|nız|lar)?)(da))"
+    + WORD_BOUND_R,
+    re.UNICODE,
+)
+
+# Separate locative suffix that must be attached (apostrophe + space, or unambiguous postpositional -(s)ın da).
+RE_APOS_SPACE_LOC = re.compile(
+    r"([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ0-9]+)(['\u2019\u2018])[ \t]+(de|da|te|ta)" + WORD_BOUND_R,
+    re.UNICODE,
+)
+_AYRI_HAL_BASES = {
+    "bun": "bunda", "şun": "şunda",
+    "arasın": "arasında", "arkasın": "arkasında", "ortasın": "ortasında",
+    "esnasın": "esnasında", "sırasın": "sırasında", "sayesin": "sayesinde",
+    "çevresin": "çevresinde", "bölgesin": "bölgesinde", "içerisin": "içerisinde",
+    "dışarısın": "dışarısında", "konusun": "konusunda", "karşısın": "karşısında",
+    "neticesin": "neticesinde", "çerçevesin": "çerçevesinde",
+    "doğrultusun": "doğrultusunda", "noktasın": "noktasında",
+    "aşamasın": "aşamasında", "süresin": "süresinde", "üzerin": "üzerinde",
+    "kapsamın": "kapsamında", "durumun": "durumunda", "sonucun": "sonucunda",
+    "ortamın": "ortamında", "dönemin": "döneminde",
+}
+RE_AYRI_HAL_EKI = re.compile(
+    WORD_BOUND_L + r"(" + "|".join(sorted(_AYRI_HAL_BASES, key=len, reverse=True)) + r")[ \t]+(de|da)" + WORD_BOUND_R,
+    re.UNICODE,
+)
+
+# Wrong vowel harmony on separate 'de'/'da' (conservative: skips mid-sentence proper nouns, acronyms, loanword finals).
+RE_DEDA_HARMONY = re.compile(
+    WORD_BOUND_L + r"([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ]{1,})[ \t]+(de|da)" + WORD_BOUND_R,
+    re.UNICODE,
+)
+_DEDA_HARMONY_LOAN_FINALS = frozenset("ltkpf")
+_DEDA_HARMONY_EXCL = frozenset({
+    "saat", "hayal", "kalp", "hal", "hâl", "alkol", "kontrol", "rol", "gol",
+    "sembol", "normal", "lokal", "ideal", "harf", "kabul", "meşgul", "usul",
+    "dikkat", "hakikat", "sıhhat", "vakit", "mahsul", "mefhum", "idrak", "misal",
+    "ihlal", "ihtimal", "ikmal", "imal", "intikal", "işgal", "ithal", "kemal",
+    "mahal", "melal", "parol", "petrol", "protokol", "sinyal", "sosyal", "tahlil",
+    "tahvil", "vebal", "zeval", "ekol", "ya", "ve", "ki", "ne", "de", "da",
+})
+
+
+def _last_tr_vowel(word):
+    for ch in reversed(word):
+        if ch in "aıouâûeiöüî":
+            return ch
+    return None
+
+
+# --- Turkish 'ki' (bağlaç vs. sıfat yapan -ki vs. ilgi zamiri -ki) rules & guards ---
+_KI_SUFFIX_TAIL = r"(?:kiler(?:[ei]|d[ae]n?|in)?|kin(?:i|e|de|den|in)?|ki)"
+_KI_TIME_FIX_MAP = {
+    "dün ki": "dünkü", "dün kü": "dünkü", "dünki": "dünkü",
+    "bugün ki": "bugünkü", "bugün kü": "bugünkü", "bugünki": "bugünkü",
+    "bu günkü": "bugünkü", "bu günki": "bugünkü", "bu gün kü": "bugünkü",
+    "öbür ki": "öbürkü", "öbür kü": "öbürkü", "öbürki": "öbürkü",
+}
+RE_KI_TIME_HARMONY = re.compile(
+    WORD_BOUND_L + r"(" + "|".join(sorted(_KI_TIME_FIX_MAP, key=len, reverse=True)) + r")" + WORD_BOUND_R,
+    re.UNICODE,
+)
+_KI_TIME_LOC_BASES = (
+    "yarın", "şimdi", "önce", "sonra", "evvel", "demin", "sabah", "akşam",
+    "gece", "öğle", "geçen", "öte", "beri", "karşı", "aşağı", "yukarı",
+)
+RE_KI_TIME_LOC_AYRI = re.compile(
+    WORD_BOUND_L + r"(" + "|".join(_KI_TIME_LOC_BASES) + r")[ \t]+(" + _KI_SUFFIX_TAIL + r")" + WORD_BOUND_R,
+    re.UNICODE,
+)
+# Locative -da/-de/-ta/-te + separate -ki (e.g., "evde ki", "masada kiler", "Türkiye'de ki").
+RE_KI_LOC_AYRI = re.compile(
+    WORD_BOUND_L
+    + r"([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ0-9]+(?:['\u2019\u2018](?:da|de|ta|te)|(?:da|de|ta|te)))[ \t]+("
+    + _KI_SUFFIX_TAIL + r")"
+    + WORD_BOUND_R,
+    re.UNICODE,
+)
+RE_KI_CORRELATIVE_BEFORE = re.compile(r"\b(?:öyle\s+(?:bir\s+)?|o\s+kadar\s+|ne\s+kadar\s+)$", re.IGNORECASE)
+# Unambiguous genitive pronouns / possessives / ProperNoun'nın + separate -ki.
+_KI_GENITIVE_PRONOUNS = (
+    "benim", "senin", "onun", "bizim", "sizin", "onların", "kimin", "bunun", "şunun",
+    "kendimin", "kendinin", "kendisinin", "kendimizin", "kendinizin", "kendilerinin",
+    "birinin", "başkasının", "herkesin", "hiçbirinin", "kimsenin", "ötekinin",
+    "berikinin", "diğerinin", "öncekinin", "sonrakinin", "babamın", "annemin",
+    "kardeşimin", "arkadaşımın", "eşimin", "evimin", "işimin", "arabanın",
+    "evin", "okulun", "ülkenin", "şehrin", "insanın", "çocuğun", "kadının",
+    "adamın", "öğrencinin",
+)
+_KI_LOC_AYRI_EXCL = _LOC_DEDA_BASE_STEMS | frozenset({
+    "de", "da", "elbette", "hatta", "yoksa", "acaba", "keşke", "işte", "sözde",
+    "azda", "buda", "şuda", "hâlâ", "hala", "amada", "kısaca", "açıkça", "gerçi",
+})
+RE_KI_GEN_AYRI = re.compile(
+    WORD_BOUND_L
+    + r"(?:([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ0-9]+['\u2019\u2018](?:n[ıiuü]n|[ıiuü]n|[ıiuü]m))|([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ]+))[ \t]+("
+    + _KI_SUFFIX_TAIL + r")"
+    + WORD_BOUND_R,
+    re.UNICODE,
+)
+_KI_GENITIVE_PRONOUNS_SET = frozenset(_KI_GENITIVE_PRONOUNS)
+# Merged conjunction 'ki' after unambiguous discourse words & finite verbs.
+_MERGED_KI_MAP = {
+    "demekki": "demek ki",
+    "kaldıki": "kaldı ki",
+    "varki": "var ki",
+    "yokki": "yok ki",
+    "öyleki": "öyle ki",
+    "böyleki": "böyle ki",
+    "şöyleki": "şöyle ki",
+    "elbetki": "elbet ki",
+    "elbetteki": "elbette ki",
+    "şuki": "şu ki",
+    "buki": "bu ki",
+    "oki": "o ki",
+    "kimki": "kim ki",
+    "nasılki": "nasıl ki",
+    "nedenki": "neden ki",
+    "hemki": "hem ki",
+    "muhakkakki": "muhakkak ki",
+    "şüphesizki": "şüphesiz ki",
+    "kesinki": "kesin ki",
+    "aşikârki": "aşikâr ki",
+    "sanırımki": "sanırım ki",
+    "korkarımki": "korkarım ki",
+    "umarımki": "umarım ki",
+    "dilerimki": "dilerim ki",
+    "değilki": "değil ki",
+    "hattaki": "hatta ki",
+    "gerçiki": "gerçi ki",
+    "bilki": "bil ki",
+    "unutmaki": "unutma ki",
+    "anlaşılanki": "anlaşılan ki",
+}
+RE_MERGED_KI_FIXED = re.compile(
+    WORD_BOUND_L + r"(" + "|".join(sorted(_MERGED_KI_MAP, key=len, reverse=True)) + r")" + WORD_BOUND_R,
+    re.UNICODE,
+)
+RE_MERGED_KI_VERB = re.compile(
+    WORD_BOUND_L
+    + r"("
+    + r"[a-zçğıöşüâîû]{2,}[dt][ıiuü]r"
+    + r"|[a-zçğıöşüâîû]{2,}yor(?:um|sun|uz|sunuz|lar)?"
+    + r"|[a-zçğıöşüâîû]{2,}m[ıiuü]ş(?:[ıiuü]m|s[ıiuü]n|[ıiuü]z|s[ıiuü]n[ıi]z|l[ae]r)?"
+    + r"|[a-zçğıöşüâîû]{2,}m[ae]l[ıi](?:y[ıi]m|s[ıi]n|y[ıi]z|s[ıi]n[ıi]z|l[ae]r)?"
+    + r"|[a-zçğıöşüâîû]{2,}(?:se(?:m|n|k|ler|niz)?|sa(?:m|n|k|lar|nız)?)"
+    + r"|(?:(?:" + "|".join(_SAFE_PAST_VERBS_E) + r")(?:m|n|k|niz|ler)?)"
+    + r"|(?:(?:" + "|".join(_SAFE_PAST_VERBS_A) + r")(?:m|n|k|nız|lar)?)"
+    + r")(ki)"
+    + WORD_BOUND_R,
+    re.UNICODE,
+)
+_MERGED_KI_VERB_EXCL = frozenset({"dımışki", "haseki", "imsaki", "mademki", "oysaki", "meğerki"})
+
 # Punctuation spacing & ellipsis rules.
 RE_SPACE_BEFORE_PUNCT = re.compile(r"(?<=\S)[ \t]+([,.;:!?])")
 RE_MISSING_SPACE_AFTER_PUNCT = re.compile(r"([,;:])(?=[A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])")
@@ -2736,9 +3023,11 @@ def check_paragraph(text):
                 _format_static_suggestions(orig, oa_suggs),
             )
 
-    # 3. Duplicate words (guarded against valid Turkish ikilemeler).
+    # 3. Duplicate words (guarded against valid Turkish ikilemeler & apostrophe suffixes like "Türkiye'de de").
     for m in RE_DUP_WORD.finditer(text_lower):
         if m.group(1) in VALID_REDUPLICATIONS:
+            continue
+        if m.start() >= 2 and text[m.start() - 1] in _APOS_CHARS and text[m.start() - 2].isalnum():
             continue
         orig_w = text[m.start(1):m.end(1)]
         add(
@@ -2747,6 +3036,343 @@ def check_paragraph(text):
             "Yinelenen sözcük",
             f"‘{orig_w}’ sözcüğü art arda iki kez yazılmış.",
             [orig_w],
+        )
+
+    # 3b. Turkish -de/-da / de/da / te/ta rules (runs before RE_APOSTROPHE to keep full-word suggestions clean).
+    for m in RE_MERGED_DEDA_APOS.finditer(text):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        base, apos, loc, conj = m.group(1), m.group(2), m.group(3), m.group(4)
+        loc_l, conj_l = tr_lower(loc), tr_lower(conj)
+        if (loc_l in ("de", "te") and conj_l != "de") or (loc_l in ("da", "ta") and conj_l != "da"):
+            continue
+        add(
+            m.start(), m.end(),
+            "deda_merged_double", "grammar",
+            f"Bağlaç ayrı yazılır: ‘{loc_l} {conj_l}’",
+            "Bulunma durumu ekinden sonra gelen bağlaç olan ‘de/da’ ayrı yazılır (örn. Türkiye’de de, Ankara’da da).",
+            [f"{base}\u2019{loc_l} {conj_l}"],
+        )
+
+    for m in RE_MERGED_DEDA.finditer(text_lower):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        word = m.group(0)
+        # Skip capitalized proper-noun entries without apostrophe (e.g., Alidede, Karadede).
+        if text[m.start()].isupper() and m.start() > 0 and text[m.start() - 1] not in ".!?\n\t \"“‘(":
+            continue
+        if word in _DEDA_DOUBLE_WHOLE_EXCL:
+            continue
+        loc_stem = word[:-2]
+        if loc_stem in _LOC_DEDA_BASE_STEMS or loc_stem.endswith(_LOC_DEDA_STEM_SUFFIX_EXCL):
+            continue
+        orig = text[m.start():m.end()]
+        loc_part, conj_part = word[:-2], word[-2:]
+        sugg = preserve_case(orig, f"{loc_part} {conj_part}")
+        add(
+            m.start(), m.end(),
+            "deda_merged_double", "grammar",
+            f"Bağlaç ayrı yazılır: ‘{sugg}’",
+            "Bulunma durumu ekinden (-de/-da/-te/-ta) sonra gelen bağlaç ‘de/da’ ayrı yazılır (örn. evde de, okulda da, sokakta da).",
+            [sugg],
+        )
+
+    for m in RE_BAGLAC_TE_TA.finditer(text):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        prev_orig, teta_orig = m.group(1), m.group(2)
+        prev_l, teta_l = tr_lower(prev_orig), tr_lower(teta_orig)
+        after = text[m.end():m.end() + 24]
+        before = text[max(0, m.start() - 2):m.start()]
+        if RE_TETA_META_AFTER.match(after):
+            continue
+        if before.endswith(("/", "'", "\u2018", "\u201c", '"')):
+            continue
+        if teta_l == "ta":
+            if RE_TA_ADVERB_AFTER.match(after):
+                continue
+            # Skip 'ta ... kadar' adverbial distance/time constructions.
+            if re.search(r"\bkadar\b", text_lower[m.end():m.end() + 40]):
+                continue
+        lv = _last_tr_vowel(prev_l)
+        if not lv:
+            continue
+        # Only flag matching harmony (front + 'te', back + 'ta') so odd typos aren't mis-corrected.
+        is_front = lv in "eiöüî"
+        if (is_front and teta_l != "te") or (not is_front and teta_l != "ta"):
+            continue
+        conj = "de" if is_front else "da"
+        if prev_orig[0].isupper() and m.start() > 0 and text[m.start() - 1] not in ".!?\n\t \"“‘(":
+            loc_form = f"{prev_orig}\u2019{teta_l}"
+        else:
+            loc_form = f"{prev_orig}{teta_l}"
+        if prev_l in _TETA_CONJ_ONLY or prev_l.endswith(_TETA_GERUND_ENDINGS):
+            suggs = [f"{prev_orig} {conj}"]
+        else:
+            suggs = [f"{prev_orig} {conj}", loc_form]
+        add(
+            m.start(), m.end(),
+            "dy_gr_baglac_te_ta", "grammar",
+            f"Bağlaç olan ‘{conj}’ ayrı yazılırken ‘{teta_l}’ olmaz",
+            "Bağlaç olan ‘de/da’ ayrı yazılır ve sertleşerek ‘te/ta’ olmaz; bulunma durumu eki ise bitişik yazılır.",
+            suggs,
+        )
+
+    for m in RE_DEDA_VOICELESS_MERGED.finditer(text):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        word_orig = m.group(0)
+        word_l = tr_lower(word_orig)
+        if word_l in _VOICELESS_DEDA_EXCL:
+            continue
+        stem_orig, suf_orig = m.group(1), m.group(2)
+        stem_l, suf_l = tr_lower(stem_orig), tr_lower(suf_orig)
+        lv = _last_tr_vowel(stem_l)
+        if not lv:
+            continue
+        is_front = lv in "eiöüî"
+        if (is_front and suf_l != "de") or (not is_front and suf_l != "da"):
+            continue
+        hard = "te" if is_front else "ta"
+        if stem_orig[0].isupper() and m.start() > 0 and text[m.start() - 1] not in ".!?\n\t \"“‘(":
+            loc_form = f"{stem_orig}\u2019{hard}"
+        else:
+            loc_form = f"{stem_orig}{hard}"
+        conj_form = f"{stem_orig} {suf_l}"
+        if stem_l in _TETA_CONJ_ONLY or stem_l.endswith(("miş", "mış", "muş", "müş", "sek", "sak")):
+            suggs = [conj_form]
+        else:
+            suggs = [loc_form, conj_form]
+        add(
+            m.start(), m.end(),
+            "deda_voiceless_merged", "grammar",
+            f"Ünsüz benzeşmesi veya ayrı bağlaç: ‘{suggs[0]}’",
+            "Sert ünsüzden (f, s, t, k, ç, ş, h, p) sonra bulunma durumu eki ‘-te/-ta’ olur; bağlaç ‘de/da’ ise ayrı yazılır.",
+            suggs,
+        )
+
+    for m in RE_MERGED_BAGLAC_FIXED.finditer(text_lower):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        orig = text[m.start():m.end()]
+        sugg = preserve_case(orig, _MERGED_BAGLAC_MAP[m.group(1)])
+        add(
+            m.start(), m.end(),
+            "deda_baglac_bitisik", "grammar",
+            f"Bağlaç ayrı yazılır: ‘{sugg}’",
+            "Dahi anlamındaki ‘de/da’ bağlacı kendinden önceki sözcükten ayrı yazılır.",
+            [sugg],
+        )
+
+    for m in RE_MERGED_BAGLAC_COND.finditer(text_lower):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        word = m.group(0)
+        if word in _MERGED_BAGLAC_COND_EXCL:
+            continue
+        stem, conj = m.group(1), m.group(2)
+        if conj in ("te", "ta"):
+            if not ((conj == "te" and stem.endswith("sek")) or (conj == "ta" and stem.endswith("sak"))):
+                continue
+            fixed_conj = "de" if conj == "te" else "da"
+        else:
+            if (conj == "de" and not stem.endswith(("se", "sem", "sen", "sek", "seler", "seniz"))) or (
+                conj == "da" and not stem.endswith(("sa", "sam", "san", "sak", "salar", "sanız"))
+            ):
+                continue
+            fixed_conj = conj
+        orig = text[m.start():m.end()]
+        sugg = preserve_case(orig, f"{stem} {fixed_conj}")
+        add(
+            m.start(), m.end(),
+            "deda_baglac_bitisik", "grammar",
+            f"Bağlaç ayrı yazılır: ‘{sugg}’",
+            "Şart kipindeki eylemden sonra gelen bağlaç ‘de/da’ ayrı yazılır (örn. gelse de, olsa da, ölsem de).",
+            [sugg],
+        )
+
+    for m in RE_MERGED_BAGLAC_YOR.finditer(text_lower):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        orig = text[m.start():m.end()]
+        sugg = preserve_case(orig, f"{m.group(1)} {m.group(2)}")
+        add(
+            m.start(), m.end(),
+            "deda_baglac_bitisik", "grammar",
+            f"Bağlaç ayrı yazılır: ‘{sugg}’",
+            "Şimdiki zamanlı eylemden sonra gelen bağlaç ‘da’ ayrı yazılır (örn. geliyor da, istiyorum da).",
+            [sugg],
+        )
+
+    for m in RE_MERGED_BAGLAC_PAST.finditer(text_lower):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        stem = m.group(1) or m.group(3)
+        conj = m.group(2) or m.group(4)
+        orig = text[m.start():m.end()]
+        sugg = preserve_case(orig, f"{stem} {conj}")
+        add(
+            m.start(), m.end(),
+            "deda_baglac_bitisik", "grammar",
+            f"Bağlaç ayrı yazılır: ‘{sugg}’",
+            "Görülen geçmiş zamanlı eylemden sonra gelen bağlaç ‘de/da’ ayrı yazılır (örn. geldi de, yaptım da).",
+            [sugg],
+        )
+
+    for m in RE_APOS_SPACE_LOC.finditer(text):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        base, _, loc = m.group(1), m.group(2), m.group(3)
+        add(
+            m.start(), m.end(),
+            "deda_ayri_hal_eki", "grammar",
+            f"Kesme işaretinden sonra boşluk bırakılmaz: ‘{base}\u2019{tr_lower(loc)}’",
+            "Özel adlara ve sayılara gelen bulunma durumu eki kesme işaretinden sonra bitişik yazılır.",
+            [f"{base}\u2019{tr_lower(loc)}"],
+        )
+
+    for m in RE_AYRI_HAL_EKI.finditer(text_lower):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        base, deda = m.group(1), m.group(2)
+        expected = _AYRI_HAL_BASES[base]
+        if not expected.endswith(deda):
+            continue
+        orig = text[m.start():m.end()]
+        sugg = preserve_case(orig, expected)
+        add(
+            m.start(), m.end(),
+            "deda_ayri_hal_eki", "grammar",
+            f"Bulunma durumu eki bitişik yazılır: ‘{sugg}’",
+            "Bu yapıdaki ‘-de/-da’ bulunma durumu ekidir ve önceki sözcüğe bitişik yazılır.",
+            [sugg],
+        )
+
+    for m in RE_DEDA_HARMONY.finditer(text):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        prev_orig, deda_w = m.group(1), m.group(2)
+        # Skip mid-sentence capitalized proper nouns / acronyms (e.g., "Kemal de", "Paris de", "ABD de").
+        if prev_orig[0].isupper() and m.start() > 0 and text[m.start() - 1] not in ".!?\n\t \"“‘(":
+            continue
+        if prev_orig.isupper() and len(prev_orig) > 1:
+            continue
+        prev_w = tr_lower(prev_orig)
+        if prev_w in _DEDA_HARMONY_EXCL:
+            continue
+        if len(prev_w) == 1 and prev_w not in ("o",):
+            continue
+        if prev_w[-1] in _DEDA_HARMONY_LOAN_FINALS:
+            continue
+        if m.start() > 0 and text[m.start() - 1] in _APOS_CHARS:
+            continue
+        lv = _last_tr_vowel(prev_w)
+        if not lv:
+            continue
+        is_front = lv in "eiöüî"
+        expected = "de" if is_front else "da"
+        if deda_w == expected:
+            continue
+        add(
+            m.start(2), m.end(2),
+            "deda_vowel_harmony", "grammar",
+            f"Ünlü uyumu: ‘{prev_orig} {expected}’",
+            f"Büyük ünlü uyumuna göre ‘{prev_orig}’ sözcüğünden sonra bağlaç olan ‘{expected}’ kullanılır (‘{deda_w}’ değil).",
+            [expected],
+        )
+
+    # 3c. Turkish 'ki' (bağlaç vs. sıfat yapan -ki vs. ilgi zamiri -ki) rules (before RE_APOSTROPHE).
+    for m in RE_KI_TIME_HARMONY.finditer(text_lower):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        orig = text[m.start():m.end()]
+        sugg = preserve_case(orig, _KI_TIME_FIX_MAP[m.group(1)])
+        add(
+            m.start(), m.end(),
+            "ki_zaman_harmony", "grammar",
+            f"Bitişik ve ünlü uyumlu yazım: ‘{sugg}’",
+            "TDK kuralına göre ‘dünkü’, ‘bugünkü’ ve ‘öbürkü’ sözcükleri bitişik ve ‘-kü’ ile yazılır.",
+            [sugg],
+        )
+
+    for m in RE_KI_TIME_LOC_AYRI.finditer(text_lower):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        orig = text[m.start():m.end()]
+        sugg = preserve_case(orig, f"{m.group(1)}{m.group(2)}")
+        add(
+            m.start(), m.end(),
+            "ki_ayri_ek", "grammar",
+            f"Sıfat yapan ‘-ki’ bitişik yazılır: ‘{sugg}’",
+            "Zaman ve yer bildiren sözcüklere gelen sıfat yapan ‘-ki’ eki bitişik yazılır (örn. yarınki, şimdiki, önceki, akşamki).",
+            [sugg],
+        )
+
+    for m in RE_KI_LOC_AYRI.finditer(text):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        base_orig, ki_orig = m.group(1), m.group(2)
+        base_l = tr_lower(base_orig)
+        if base_l in _KI_LOC_AYRI_EXCL:
+            continue
+        ki_l = tr_lower(ki_orig)
+        before = text[max(0, m.start() - 20):m.start()]
+        if ki_l == "ki" and RE_KI_CORRELATIVE_BEFORE.search(before):
+            continue
+        base_norm = base_orig.replace("'", "\u2019").replace("\u2018", "\u2019")
+        sugg = f"{base_norm}{ki_l}"
+        add(
+            m.start(), m.end(),
+            "ki_ayri_ek", "grammar",
+            f"Sıfat yapan ‘-ki’ bitişik yazılır: ‘{sugg}’",
+            "Bulunma durumu ekinden (-da/-de/-ta/-te) sonra gelen sıfat yapan ‘-ki’ eki bitişik yazılır (örn. evdeki, masadaki, Türkiye’deki).",
+            [sugg],
+        )
+
+    for m in RE_KI_GEN_AYRI.finditer(text):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        if m.group(2) is not None and tr_lower(m.group(2)) not in _KI_GENITIVE_PRONOUNS_SET:
+            continue
+        base_orig = m.group(1) or m.group(2)
+        ki_l = tr_lower(m.group(3))
+        base_norm = base_orig.replace("'", "\u2019").replace("\u2018", "\u2019")
+        sugg = f"{base_norm}{ki_l}"
+        add(
+            m.start(), m.end(),
+            "ki_ayri_ek", "grammar",
+            f"İlgi zamiri ‘-ki’ bitişik yazılır: ‘{sugg}’",
+            "Tamlayan ekinden sonra gelen ilgi zamiri ‘-ki’ bitişik yazılır (örn. benimki, seninki, Ali’ninki).",
+            [sugg],
+        )
+
+    for m in RE_MERGED_KI_FIXED.finditer(text_lower):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        orig = text[m.start():m.end()]
+        sugg = preserve_case(orig, _MERGED_KI_MAP[m.group(1)])
+        add(
+            m.start(), m.end(),
+            "ki_baglac_bitisik", "grammar",
+            f"Bağlaç olan ‘ki’ ayrı yazılır: ‘{sugg}’",
+            "Kalıplaşmış bağlaçlar dışında bağlaç olan ‘ki’ kendinden önceki sözcükten ayrı yazılır (örn. demek ki, kaldı ki, elbette ki).",
+            [sugg],
+        )
+
+    for m in RE_MERGED_KI_VERB.finditer(text_lower):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        word = m.group(0)
+        if word in _MERGED_KI_VERB_EXCL:
+            continue
+        orig = text[m.start():m.end()]
+        sugg = preserve_case(orig, f"{m.group(1)} {m.group(2)}")
+        add(
+            m.start(), m.end(),
+            "ki_baglac_bitisik", "grammar",
+            f"Bağlaç olan ‘ki’ ayrı yazılır: ‘{sugg}’",
+            "Çekimli eylemden sonra gelen bağlaç ‘ki’ her zaman ayrı yazılır (örn. dedi ki, biliyor ki, açıktır ki).",
+            [sugg],
         )
 
     # 4. Unicode typography, decimal comma, NBSP units, quotes & '&' rules (skip URLs/emails).
