@@ -112,6 +112,12 @@ pos	Çarpım 2*3 eşittir 6.	typo_mult_star	2 × 3
 pos	Yarım yani 1/2 oran.	typo_fraction	½
 pos	Ankara'nın havası soğuk.	typo_apostrophe	’
 pos	Bana 'merhaba' dedi.	tr_single_quote_outside	“merhaba”
+pos	Bana ''merhaba'' dedi.	typo_double_single_quote	“merhaba”
+pos	Bana ‘‘merhaba dünya’’ dedi.	typo_double_single_quote	“merhaba dünya”
+pos	Bana ’’merhaba’’ dedi.	typo_double_single_quote	“merhaba”
+pos	Konu ''Ankara'nın'' havası.	typo_double_single_quote	“Ankara’nın”
+pos	“Bana ''merhaba'' dedi.”	typo_double_single_quote	‘merhaba’
+pos	Bana "Ali ''merhaba'' dedi." dedi.	typo_double_quote	“Ali ‘merhaba’ dedi.”
 pos	Bana ‘merhaba’ dedi.	tr_single_quote_outside	“merhaba”
 pos	“Bana 'merhaba' dedi.”	typo_single_quote	‘merhaba’
 pos	Bana "Ali 'merhaba' dedi." dedi.	typo_double_quote	“Ali ‘merhaba’ dedi.”

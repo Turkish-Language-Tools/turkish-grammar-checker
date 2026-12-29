@@ -2580,6 +2580,13 @@ SYMBOL_RULES = [
 # Straight & curly quote / apostrophe patterns (preserves nested-quote checking).
 RE_DOUBLE_QUOTE_ANY = re.compile(r'(?<!\w)"([^"\n]+)"(?!\w)|\u201c([^\u201d\n]+)\u201d')
 RE_DOUBLE_QUOTE = re.compile(r'(?<![\w=])"([^"\n]+)"(?!\w)')
+# Fake double quotes made from two single quotes: ''word'', ‘‘word’’, ’’word’’, ‘’word’’.
+RE_DOUBLE_SINGLE_QUOTE = re.compile(
+    r"(?:(?<=^)|(?<=[\s(\[“\"«]))(?:''|\u2018\u2018|\u2019\u2019|\u2018\u2019)"
+    r"([^\n]+?)"
+    r"(?:''|\u2019\u2019|\u2018\u2018|\u2018\u2019)"
+    r"(?:(?=$)|(?=[\s.,;:!?)\]”\"»]))"
+)
 RE_SINGLE_QUOTE_ANY = re.compile(
     r"(?:(?<=^)|(?<=[\s(\[“\"«]))(['\u2018])([^'\u2019\n]+)(['\u2019])(?:(?=$)|(?=[\s.,;:!?)\]”\"»]))"
 )
@@ -3565,11 +3572,16 @@ def check_paragraph(text):
         if _overlaps((m.start(), m.end()), url_spans):
             continue
         inner = m.group(1)
-        # Convert nested straight single quotes inside double quotes to ‘…’.
+        # Convert nested fake double quotes (''…'') and straight single quotes inside double quotes to ‘…’.
+        inner_fixed = re.sub(
+            r"(?:(?<=^)|(?<=[\s(\[]))(?:''|\u2018\u2018|\u2019\u2019|\u2018\u2019)([^\n]+?)(?:''|\u2019\u2019|\u2018\u2018|\u2018\u2019)(?:(?=$)|(?=[\s.,;:!?)\]]))",
+            "\u2018\\1\u2019",
+            inner,
+        )
         inner_fixed = re.sub(
             r"(?:(?<=^)|(?<=[\s(\[]))'([^'\n]+)'(?:(?=$)|(?=[\s.,;:!?)\]]))",
             "\u2018\\1\u2019",
-            inner,
+            inner_fixed,
         )
         add(
             m.start(), m.end(),
@@ -3578,6 +3590,29 @@ def check_paragraph(text):
             'Düz çift tırnak (") yerine Türkçede süslü çift tırnak (“…”, U+201C / U+201D) kullanılır.',
             [f"\u201c{inner_fixed}\u201d"],
         )
+    for m in RE_DOUBLE_SINGLE_QUOTE.finditer(text):
+        if _overlaps((m.start(), m.end()), url_spans):
+            continue
+        inner = m.group(1)
+        if not inner or inner[0].isspace() or inner[-1].isspace():
+            continue
+        inner_fixed = RE_APOSTROPHE.sub("\u2019", inner)
+        if _inside_dq(m.start(), m.end()):
+            add(
+                m.start(), m.end(),
+                "typo_double_single_quote", "typography",
+                "Süslü tek tırnak: ‘…’",
+                "İki tek tırnak ('') yerine çift tırnak içinde süslü tek tırnak (‘…’, U+2018 / U+2019) kullanılır.",
+                [f"\u2018{inner_fixed}\u2019"],
+            )
+        else:
+            add(
+                m.start(), m.end(),
+                "typo_double_single_quote", "typography",
+                "Çift tırnak: “…”",
+                "İki tek tırnak ('') yerine Türkçede süslü çift tırnak (“…”, U+201C / U+201D) kullanılır.",
+                [f"\u201c{inner_fixed}\u201d"],
+            )
     for m in RE_SINGLE_QUOTE_ANY.finditer(text):
         if _overlaps((m.start(), m.end()), url_spans):
             continue
