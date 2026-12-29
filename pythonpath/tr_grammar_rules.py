@@ -2299,26 +2299,40 @@ RE_SINGLE_QUOTE_ANY = re.compile(
 RE_APOSTROPHE = re.compile(r"(?<=[\wçğıöşüÇĞİÖŞÜâîûÂÎÛ])'(?=[\wçğıöşüÇĞİÖŞÜâîûÂÎÛ])")
 
 # Value + unit -> non-breaking space (U+00A0) between number and unit (longest first).
+# Only Turkish/SI-localized variants are offered (aligned with KDE KSysGuardFormatter.po;
+# '%' is handled separately by RE_PERCENT_SPACE / RE_PERCENT_AFTER).
 NBSP = "\u00a0"
 UNITS_LIST = (
-    "km/sa", "km/h", "m/sn", "m/s",
+    "KiB/sn", "MiB/sn", "GiB/sn", "TiB/sn", "PiB/sn",
+    "Kib/sn", "Mib/sn", "Gib/sn", "Tib/sn", "Pib/sn",
+    "kB/sn", "MB/sn", "GB/sn", "TB/sn", "PB/sn",
+    "kb/sn", "Mb/sn", "Gb/sn", "Tb/sn", "Pb/sn",
+    "km/sa", "m/sn", "B/sn", "b/sn",
+    "kWsa", "MWsa", "GWsa", "TWsa", "PWsa", "sn⁻¹",
+    "kcal", "Wsa",
+    "KiB", "MiB", "GiB", "TiB", "PiB",
+    "kHz", "MHz", "GHz", "THz", "PHz",
+    "MPa", "kPa", "hPa",
+    "RPM", "dBm",
     "°C", "°F",
-    "kcal", "kWh", "Mbps", "Gbps", "kbps", "KiB", "MiB", "GiB",
-    "MHz", "GHz", "kHz", "MPa", "kPa", "hPa",
-    "Hz", "kW", "MW", "GW", "mV", "kV", "mA", "kJ", "MJ", "kN",
+    "kB", "MB", "GB", "TB", "PB",
+    "Hz", "kV", "MV", "GV", "TV", "PV", "mV",
+    "kW", "MW", "GW", "TW", "PW",
+    "kA", "MA", "GA", "TA", "PA", "mA",
+    "kJ", "MJ", "kN",
     "kg", "mg", "µg", "km", "cm", "mm", "µm", "nm",
     "m²", "m³", "km²", "cm²", "cm³",
     "mL", "ml", "dL", "cL", "lt",
     "ms", "µs", "ns", "sn", "dk", "sa",
-    "KB", "MB", "GB", "TB", "bps", "bit", "dB", "cal", "bar", "Pa",
+    "bit", "dB", "cal", "bar", "Pa",
     "lx", "lm", "mol", "TL",
-    "g", "t", "m", "L", "W", "V", "A", "Ω", "J", "N", "s", "B", "K",
+    "g", "t", "m", "L", "W", "V", "A", "Ω", "J", "N", "B", "K",
 )
 _UNITS_RE_BODY = "|".join(re.escape(u) for u in UNITS_LIST)
 RE_VALUE_UNIT = re.compile(
     r"(?<![A-Za-z0-9.,])(\d+(?:[.,]\d+)?)(?:°[ \t]+([CF])|([ \t]*)("
     + _UNITS_RE_BODY
-    + r"))(?![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ0-9²³])"
+    + r"))(?![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ0-9²³⁻¹/])"
 )
 
 # Ampersand in Turkish prose (not used in Turkish -> 've').

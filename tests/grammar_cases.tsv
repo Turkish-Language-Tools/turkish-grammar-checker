@@ -120,6 +120,17 @@ pos	Hava 10 °C oldu.	typo_unit_nbsp	10 °C
 pos	Ağırlık 5kg geldi.	typo_unit_nbsp	5 kg
 pos	Ağırlık 5 kg geldi.	typo_unit_nbsp	5 kg
 pos	Hız 100 km/sa oldu.	typo_unit_nbsp	100 km/sa
+pos	Aktarım 250 KiB/sn oldu.	typo_unit_nbsp	250 KiB/sn
+pos	İndirme 12 MB/sn hızında.	typo_unit_nbsp	12 MB/sn
+pos	Bağlantı 100 Mb/sn oldu.	typo_unit_nbsp	100 Mb/sn
+pos	Hız 500 b/sn olarak ölçüldü.	typo_unit_nbsp	500 b/sn
+pos	Tüketim 4,5 kWsa oldu.	typo_unit_nbsp	4,5 kWsa
+pos	Süre 5 sn sürdü.	typo_unit_nbsp	5 sn
+pos	Oran 60 sn⁻¹ olarak verildi.	typo_unit_nbsp	60 sn⁻¹
+pos	Fan 1200 RPM hızında.	typo_unit_nbsp	1200 RPM
+pos	Sinyal 20 dBm düzeyinde.	typo_unit_nbsp	20 dBm
+pos	Bellek 2 PiB ve 4 kB.	typo_unit_nbsp	2 PiB
+pos	Akım 3 kA, güç 5 TW, frekans 2 THz.	typo_unit_nbsp	3 kA
 pos	Bana "merhaba dünya" dedi.	typo_double_quote	“merhaba dünya”
 pos	Proje 2020-2024 arasında sürdü.	typo_en_dash	2020–2024
 pos	Bu konu - bildiğiniz gibi - önemli.	typo_em_dash	 — 
@@ -155,6 +166,7 @@ neg	Ayrıntılar için https://example.com/a?x=1&y=2 adresine bakın.
 neg	Ankara’nın havası “güzel” ve “soğuk” değil.		
 neg	Öğretmen “Şiirde ‘vatan’ kavramı öne çıkar.” dedi.		
 neg	Hava 10 °C, ağırlık 5 kg, hız 100 km/sa, ağ 5G.		
+neg	İngilizce birimler 100 km/h, 5 kWh, 100 Mbps, 10 B/s, 5 s⁻¹.		
 neg	E-posta ve 2020–2024 aralığı, 2026‒12‒22 tarihi, 1920 × 1080.		
 neg	Ne aradı ne de sordu, ikisi de sustu.		
 neg	Hâlâ bekliyoruz ve çok mutluyuz.		
