@@ -118,6 +118,19 @@ pos	Bana ’’merhaba’’ dedi.	typo_double_single_quote	“merhaba”
 pos	Konu ''Ankara'nın'' havası.	typo_double_single_quote	“Ankara’nın”
 pos	“Bana ''merhaba'' dedi.”	typo_double_single_quote	‘merhaba’
 pos	Bana "Ali ''merhaba'' dedi." dedi.	typo_double_quote	“Ali ‘merhaba’ dedi.”
+pos	İİ. Dünya Savaşı başladı.	roman_turkish_dotted_i	II
+pos	İ. Dünya Savaşı bitti.	roman_turkish_dotted_i	I
+pos	İV. Murat döneminde.	roman_turkish_dotted_i	IV
+pos	XVİİİ. yüzyıl sonu.	roman_turkish_dotted_i	XVIII
+pos	XXİ. yüzyıl başı.	roman_turkish_dotted_i	XXI
+pos	IIII. Murat zamanı.	roman_invalid_canonical	IV
+pos	XXXX. bölüm okundu.	roman_invalid_canonical	XL
+pos	VIIII. yüzyıl eseri.	roman_invalid_canonical	IX
+pos	XIV yüzyıl tarihi.	roman_missing_dot	XIV.
+pos	II Dünya Savaşı sırasında.	roman_missing_dot	II.
+pos	XIV.yüzyıl edebiyatı.	roman_space_after_dot	XIV. 
+pos	II.’nci Dünya Savaşı.	roman_dot_apostrophe	II’nci
+pos	IV.'üncü bölümde.	roman_dot_apostrophe	IV’üncü
 pos	Bana ‘merhaba’ dedi.	tr_single_quote_outside	“merhaba”
 pos	“Bana 'merhaba' dedi.”	typo_single_quote	‘merhaba’
 pos	Bana "Ali 'merhaba' dedi." dedi.	typo_double_quote	“Ali ‘merhaba’ dedi.”
@@ -239,6 +252,8 @@ neg	Tabii ki, elbette ki, demek ki, kaldı ki, dünkü, bugünkü, öbürkü.
 neg	De ki bana gerçeği, bilin ki bu zor, bakın ki ne oldu.		
 neg	Evdeki masadaki Türkiye’deki benimki seninki Ali’ninki.		
 neg	Haseki Hastanesi ve imsaki bilgiler doğrudur.		
+neg	II. Dünya Savaşı, XVIII. yüzyıl, XXI. yy., IV. Murat, İ. Yılmaz.		
+neg	II’nci yüzyıl ve IV’üncü bölüm doğru yazılmıştır.		
 neg	E-posta ve 2020–2024 aralığı, 2026‒12‒22 tarihi, 1920 × 1080.		
 neg	Ne aradı ne de sordu, ikisi de sustu.		
 neg	Hâlâ bekliyoruz ve çok mutluyuz.		
