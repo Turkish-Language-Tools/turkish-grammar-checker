@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dlg:window PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "dialog.dtd">
+<dlg:window xmlns:dlg="http://openoffice.org/2000/dialog" xmlns:script="http://openoffice.org/2000/script" dlg:id="options" dlg:left="0" dlg:top="0" dlg:width="260" dlg:height="225" dlg:closeable="true" dlg:moveable="true" dlg:withtitlebar="false">
+ <dlg:bulletinboard>
+  <dlg:text dlg:id="groups_label" dlg:tab-index="20" dlg:left="6" dlg:top="6" dlg:width="246" dlg:height="10" dlg:value="Denetlenecek kural grupları"/>
+  <dlg:checkbox dlg:id="grammar" dlg:tab-index="0" dlg:left="12" dlg:top="20" dlg:width="236" dlg:height="10" dlg:value="Yazım ve dil bilgisi (de/da, ki, düzeltme işareti…)" dlg:checked="true"/>
+  <dlg:checkbox dlg:id="punctuation" dlg:tab-index="1" dlg:left="12" dlg:top="33" dlg:width="236" dlg:height="10" dlg:value="Noktalama" dlg:checked="true"/>
+  <dlg:checkbox dlg:id="typography" dlg:tab-index="2" dlg:left="12" dlg:top="46" dlg:width="236" dlg:height="10" dlg:value="Dizgi (tırnak, bölünmez boşluk, simgeler)" dlg:checked="true"/>
+  <dlg:checkbox dlg:id="style" dlg:tab-index="3" dlg:left="12" dlg:top="59" dlg:width="236" dlg:height="10" dlg:value="Üslup ve anlatım" dlg:checked="true"/>
+  <dlg:checkbox dlg:id="pleonasm" dlg:tab-index="4" dlg:left="12" dlg:top="72" dlg:width="236" dlg:height="10" dlg:value="Gereksiz sözcükler" dlg:checked="true"/>
+  <dlg:checkbox dlg:id="turkish_word" dlg:tab-index="5" dlg:left="12" dlg:top="85" dlg:width="236" dlg:height="10" dlg:value="Yabancı sözcüklere Türkçe karşılıklar" dlg:checked="true"/>
+  <dlg:checkbox dlg:id="strict" dlg:tab-index="6" dlg:left="12" dlg:top="106" dlg:width="236" dlg:height="10" dlg:value="Katı kip: belirsiz durumlarda da uyar" dlg:checked="false"/>
+  <dlg:text dlg:id="disabled_label" dlg:tab-index="21" dlg:left="6" dlg:top="125" dlg:width="246" dlg:height="10" dlg:value="Kapatılan kurallar ve yok sayılan sözcükler"/>
+  <dlg:menulist dlg:id="disabled" dlg:tab-index="7" dlg:left="12" dlg:top="137" dlg:width="236" dlg:height="62" dlg:multiselection="true"/>
+  <dlg:button dlg:id="enable" dlg:tab-index="8" dlg:left="12" dlg:top="203" dlg:width="110" dlg:height="14" dlg:value="Seçilenleri yeniden aç">
+   <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:enable_selected" script:language="UNO"/>
+  </dlg:button>
+ </dlg:bulletinboard>
+</dlg:window>

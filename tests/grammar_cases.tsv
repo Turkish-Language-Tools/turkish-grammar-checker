@@ -341,3 +341,57 @@ neg	Dr. Ahmet ve Prof. Ayşe geldi.
 neg	Ahmet M. Kaya toplantıya katıldı.		
 neg	Çev. Mehmet Demir tarafından hazırlandı.		
 neg	Örn. TDK sözlüğü incelendi.		
+neg	Borsada işlem durdu, piyasalarda düşüş sürdü.		
+neg	Kilisede ayin vardı, yasalarda bu yazıyor.		
+neg	Masamda kitap var, elbisemde leke var.		
+neg	Bu noktada anlaştık, verandada oturduk.		
+neg	Pistada yarış var, listede yok, rampada bekledi, kumandada pil yok.		
+neg	Kasamda para, hissemde artış, arsamda ev var.		
+neg	Bağırsakta sorun, aksanda fark, eksende kayma var.		
+neg	Saat yedide buluştuk, seksende bıraktı, bu kapsamda sayılmaz.		
+neg	Kuş, ta tepeden uçtu.		
+neg	Dünkü maç, bugünkü toplantı, şimdiki durum, evdeki çocuklar.		
+neg	Öyle bir ülkede ki herkes susar.		
+neg	Böyle bir ülkede ki kimse gülmez.		
+neg	Şöyle bir şehirde ki anlatamam.		
+neg	Aktarım 250 KiB/sn, tüketim 4,5 kWsa, sıcaklık 10 °C.		
+neg	Otobüs 5 B numaralı duraktan kalkıyor.		
+neg	Sıcaklık arttı. Otobüs 5 B durağında.		
+neg	Daire 12 A, blok 5 K, sınıf 3 A.		
+neg	Fiyat 1.250 TL oldu.		
+neg	Nüfus 12.500 oldu, 2.750 lira ödedi, toplam 1.234.567 lira.		
+neg	Eski DVD’ler rafta duruyor, LCD’ler söküldü.		
+neg	Dolapta DVD. Rafta LCD. Cihazda MIDI.		
+neg	II. Dünya Savaşı, XVIII. yüzyıl, XII–XIV. yüzyıllar, IV. Murat, II’nci Dünya Savaşı.		
+neg	Resmî tatil, millî takım, askerî okul, dinî bayram.		
+neg	İslam dini, Türk askeri, fizik ilmi, Atatürk’ün resmi.		
+neg	Hukukî süreç başladı, siyasî parti kuruldu, ciddî sorun çıktı.		
+neg	Komutan askeri hastaneye götürdü.		
+neg	Bu fikri hayata geçirdi.		
+neg	Bu fikri hak etmiyor.		
+neg	Toplantının tarihi kararlaştırıldı.		
+neg	Kalp nakli yöntemi gelişti.		
+neg	Türkiye’nin resmî, millî ve yerel kurumları toplandı.		
+neg	Öğretmen “Ali ‘geldi’ yazdı.” dedi. Öğrenci “buradayım” diye seslendi.		
+pos	Kuş ta tepeden uçtu.	ta_virgul_sorusu	Kuş, ta
+pos	Kitap ta masadan düştü.	ta_virgul_sorusu	Kitap da
+pos	Bunu yapıp ta Ankara’dan kaçtı.	dy_gr_baglac_te_ta	yapıp da
+pos	Kitap ta zaten yoktu.	dy_gr_baglac_te_ta	Kitap da
+pos	Türkiye’dede hava soğudu.	deda_merged_double	Türkiye’de de
+pos	Okuldada sokaktada aradım.	deda_merged_double	sokakta da
+pos	Ölsemde söylemem.	deda_baglac_bitisik	Ölsem de
+pos	Gitmesede olur.	deda_baglac_bitisik	Gitmese de
+pos	İsterlersede vermem.	deda_baglac_bitisik	İsterlerse de
+pos	Söylüyorsada inanma.	deda_baglac_bitisik	Söylüyorsa da
+pos	Doğruysada kabul etmem.	deda_baglac_bitisik	Doğruysa da
+pos	Yapmışsada özür dilesin.	deda_baglac_bitisik	Yapmışsa da
+pos	Akım 5 A ölçüldü.	typo_unit_nbsp	5 A
+pos	Gerilim 12 V oldu.	typo_unit_nbsp	12 V
+pos	Yük 1.250 kg geldi.	typo_unit_nbsp	1.250 kg
+pos	Yük 0.125 kg geldi.	punct_decimal_comma	0,125
+pos	Artış 1.250 % oldu.	punct_percent_after	%1.250
+pos	VIIII. yüzyıl eserleri sergilendi.	roman_invalid_canonical	IX
+pos	Tarihi eserler çalındı.	nispet_i_missing	Tarihî
+pos	Türkiye’nin resmi kurumları açıkladı.	nispet_i_missing	resmî
+pos	Bu tarihi eser çok önemli.	nispet_i_missing	tarihî
+pos	Siyasi partilerin kararları açıklandı.	nispet_i_missing	Siyasî

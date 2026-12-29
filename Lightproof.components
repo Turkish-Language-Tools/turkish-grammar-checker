@@ -4,5 +4,12 @@
         <implementation name="org.libreoffice.tr.languagetools.Lightproof">
             <service name="com.sun.star.linguistic2.Proofreader"/>
         </implementation>
+        <implementation name="org.libreoffice.tr.languagetools.GrammarMenu">
+            <service name="org.libreoffice.tr.languagetools.GrammarMenu"/>
+            <service name="com.sun.star.task.Job"/>
+        </implementation>
+        <implementation name="org.libreoffice.tr.languagetools.GrammarOptions">
+            <service name="org.libreoffice.tr.languagetools.GrammarOptions"/>
+        </implementation>
     </component>
 </components>

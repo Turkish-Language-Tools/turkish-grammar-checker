@@ -28,20 +28,24 @@ Each finding returned by check_paragraph() is a dict:
 
 import re
 
+import tr_grammar_deda
+import tr_grammar_ki
+import tr_grammar_nispet
+import tr_grammar_number
+import tr_grammar_roman
+from tr_grammar_common import (
+    APOS_CHARS,
+    TR_LOWER_TABLE,
+    WORD_BOUND_L,
+    WORD_BOUND_R,
+    overlaps,
+    preserve_case,
+    tr_lower,
+)
+
 # ===========================================================================
 # 1. Constants, Case Folding & Guards
 # ===========================================================================
-
-WORD_BOUND_L = r"(?<![\wçğıöşüÇĞİÖŞÜâîûÂÎÛ])"
-WORD_BOUND_R = r"(?![\wçğıöşüÇĞİÖŞÜâîûÂÎÛ])"
-
-# 1-to-1 Turkish lowercase translation table (deduplicated).
-# Avoids Python re.IGNORECASE conflating Turkish dotless 'ı' (U+0131) with 'i'/'I'
-# and preserves exact character offsets so matches map 1:1 back to original text.
-TR_LOWER_TABLE = str.maketrans(
-    "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZÂÎÛQWX",
-    "abcçdefgğhıijklmnoöprsştuüvyzâîûqwx",
-)
 
 # Valid Turkish reduplications / ikilemeler that must NEVER be flagged as duplicate words.
 VALID_REDUPLICATIONS = frozenset({
@@ -118,27 +122,6 @@ FUTURE_CONT_EXACT = {
     "oluyor olacak": "olacak",
     "oluyor olacağız": "olacağız",
 }
-
-
-def tr_lower(text):
-    return text.translate(TR_LOWER_TABLE).lower()
-
-
-def preserve_case(src, dst):
-    if not src or not dst:
-        return dst
-    if src[0].isupper() and src[0] in "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZÂÎÛ":
-        first = "İ" if dst[0] == "i" else ("I" if dst[0] == "ı" else dst[0].upper())
-        return first + dst[1:]
-    return dst
-
-
-def _overlaps(span, seen_spans):
-    s, e = span
-    for ps, pe in seen_spans:
-        if s < pe and ps < e:
-            return True
-    return False
 
 
 # ===========================================================================
@@ -2208,786 +2191,6 @@ RE_DUP_WORD = re.compile(
     re.UNICODE,
 )
 
-# --- Turkish -de/-da / de/da / te/ta rules & guards ---
-_APOS_CHARS = ("'", "\u2019", "\u2018")
-_VOICELESS_STR = "fstkçşhp"
-
-# Whole words and true base noun stems ending in -de/-da/-te/-ta that legitimately take
-# locative -de/-da/-te/-ta (so 'caddede', 'maddede', 'odada', 'ortada', 'üniversitede' are safe).
-_DEDA_DOUBLE_WHOLE_EXCL = frozenset({
-    "dede", "dada", "büyükdede", "karadede", "aydede", "stada", "ötede",
-})
-_LOC_DEDA_BASE_STEMS = frozenset({
-    # -de
-    "abide", "akide", "arbede", "belde", "bide", "cadde", "dide", "efende", "elvede",
-    "gövde", "güzide", "ifade", "iğde", "irade", "kaide", "kaside", "madde", "mide",
-    "müjde", "müsaade", "perde", "pide", "sade", "bade", "vade", "vadede", "zade",
-    "alelade", "alelâde",
-    # -da
-    "ada", "ajanda", "anakonda", "bada", "dava", "dâvâ", "elveda", "fayda", "gıda",
-    "iddia", "konda", "moda", "müdafaa", "oda", "sada", "seda", "sevda", "veda",
-    # -te
-    "acente", "aktivite", "beste", "çete", "çifte", "dekolte", "deste", "gazete",
-    "kalite", "kapasite", "komite", "köfte", "liste", "nükte", "otorite", "realite",
-    "reçete", "ünite", "üniversite",
-    # -ta
-    "balata", "balta", "cunta", "çanta", "hafta", "harita", "hasta", "kıta", "kota",
-    "lokanta", "nota", "pafta", "pasta", "pata", "posta", "rota", "salata", "sigorta",
-    "tahta", "usta", "yumurta", "orta",
-})
-_LOC_DEDA_STEM_SUFFIX_EXCL = ("zede", "zade", "site", "lite", "rite", "mite", "nite", "vite", "zite")
-
-RE_MERGED_DEDA_APOS = re.compile(
-    r"([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ0-9]+)(['\u2019\u2018])(de|da|te|ta)(de|da)" + WORD_BOUND_R,
-    re.UNICODE,
-)
-RE_MERGED_DEDA = re.compile(
-    WORD_BOUND_L + r"([a-zçğıöşüâîû]{2,})(dede|dada|tede|tada)" + WORD_BOUND_R,
-    re.UNICODE,
-)
-
-# Separate 'te'/'ta' after voiceless consonant (bağlaç 'de/da' never undergoes hardening).
-RE_BAGLAC_TE_TA = re.compile(
-    WORD_BOUND_L
-    + r"([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ0-9]+[" + _VOICELESS_STR + r"])[ \t]+(te|ta)"
-    + WORD_BOUND_R,
-    re.UNICODE,
-)
-# Metalinguistic uses ('te harfi', 'ta eki') and real Turkish adverbial 'ta' ('ta ki', 'ta baştan' ... 'ta ... kadar').
-RE_TA_ADVERB_AFTER = re.compile(
-    r"^[ \t]+(?:ki\b|baştan\b|başına\b|uzak|eski|kendisi|o[ \t]+zaman|bu[ \t]+zaman|"
-    r"bugün|dün|sabah|akşam|yukarı|aşağı|içer|dışar|ger[iı]|iler[iı]|"
-    r"çocukluk|gençlik|yıllar|asır|yüzyıl|oralar|buralar|şuralar|buradan\b|oradan\b|şuradan\b|nereden\b)",
-    re.IGNORECASE,
-)
-RE_TETA_META_AFTER = re.compile(r"^[ \t]+(?:harfi\b|sesi\b|eki\b|bağlacı\b)", re.IGNORECASE)
-_TETA_CONJ_ONLY = frozenset({"çok", "yok", "artık", "kırk", "altmış", "pek", "hiç", "ancak", "fakat"})
-_TETA_GERUND_ENDINGS = ("ıp", "ip", "up", "üp", "arak", "erek", "mak", "mek", "miş", "mış", "muş", "müş", "sek", "sak")
-
-# Voiceless consonant + merged 'de'/'da' (locative MUST be -te/-ta; conjunction is separate 'de'/'da').
-RE_DEDA_VOICELESS_MERGED = re.compile(
-    WORD_BOUND_L
-    + r"([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ]+[" + _VOICELESS_STR + r"])(de|da)"
-    + WORD_BOUND_R,
-    re.UNICODE,
-)
-_VOICELESS_DEDA_EXCL = frozenset({
-    "ahde", "akda", "akde", "başde", "istihda", "kasde", "mısda", "nakde",
-    "uhde", "ukde", "vahde",
-})
-
-# High-precision merged conjunction 'de/da' (non-verb fixed forms + inflected finite verbs).
-_MERGED_BAGLAC_MAP = {
-    "yinede": "yine de",
-    "genede": "gene de",
-    "belkide": "belki de",
-    "sadecede": "sadece de",
-    "zatende": "zaten de",
-    "henüzde": "henüz de",
-    "sankide": "sanki de",
-    "hattada": "hatta da",
-    "acabada": "acaba da",
-    "keşkede": "keşke de",
-    "pekide": "peki de",
-    "çünküde": "çünkü de",
-    "böylede": "böyle de",
-    "öylede": "öyle de",
-    "şöylede": "şöyle de",
-    "eğerde": "eğer de",
-    "yoksada": "yoksa da",
-    "hâlâda": "hâlâ da",
-    "isede": "ise de",
-    "bilede": "bile de",
-    "kide": "ki de",
-    "dahide": "dahi de",
-    "amada": "ama da",
-    "şuda": "şu da",
-}
-RE_MERGED_BAGLAC_FIXED = re.compile(
-    WORD_BOUND_L + r"(" + "|".join(sorted(_MERGED_BAGLAC_MAP, key=len, reverse=True)) + r")" + WORD_BOUND_R,
-    re.UNICODE,
-)
-# Finite conditional verbs (-se/-sa + person + de/da, plus -sakta/-sekte) — guarded against real nouns.
-RE_MERGED_BAGLAC_COND = re.compile(
-    WORD_BOUND_L
-    + r"([a-zçğıöşüâîû]{2,}(?:se(?:m|n|k|ler|niz)?|sa(?:m|n|k|lar|nız)?))(de|da|te|ta)"
-    + WORD_BOUND_R,
-    re.UNICODE,
-)
-_MERGED_BAGLAC_COND_EXCL = frozenset({
-    "aksede", "bahsede", "hapsede", "hissede", "lisede", "masada", "piyasada",
-    "yasada", "kasada", "tasada", "arsada", "bursada", "insanda", "sada", "sanda",
-    "sende", "köşede", "kösede", "kasede", "mesada", "büsede", "nefsede",
-})
-# Progressive -yor verbs + optional person + da (no Turkish noun ends in -yorda/-yorumda...).
-RE_MERGED_BAGLAC_YOR = re.compile(
-    WORD_BOUND_L
-    + r"([a-zçğıöşüâîû]{2,}yor(?:um|sun|uz|sunuz|lar)?)(da)"
-    + WORD_BOUND_R,
-    re.UNICODE,
-)
-# Curated common past-tense verb stems + person + de/da (avoids nouns like 'hayatımda').
-_SAFE_PAST_VERBS_E = (
-    "geldi", "gitti", "gördü", "verdi", "bildi", "söyledi", "istedi", "bekledi",
-    "dinledi", "izledi", "döndü", "düştü", "geçti", "seçti", "sevdi", "içti",
-    "bitti", "öldü", "güldü", "sürdü", "üzdü", "etti", "dedi", "yedi",
-)
-_SAFE_PAST_VERBS_A = (
-    "yaptı", "aldı", "kaldı", "oldu", "baktı", "çıktı", "buldu", "durdu", "sordu",
-    "okudu", "yazdı", "anladı", "başladı", "oturdu", "kalktı", "duydu", "koştu",
-    "attı", "tuttu", "sattı", "unuttu", "konuştu", "çalıştı", "koydu",
-    "bıraktı", "vurdu", "kurdu", "kaçtı", "yattı", "uyudu", "taşıdı", "kazandı",
-)
-RE_MERGED_BAGLAC_PAST = re.compile(
-    WORD_BOUND_L
-    + r"(?:((?:" + "|".join(_SAFE_PAST_VERBS_E) + r")(?:m|n|k|niz|ler)?)(de)"
-    + r"|((?:" + "|".join(_SAFE_PAST_VERBS_A) + r")(?:m|n|k|nız|lar)?)(da))"
-    + WORD_BOUND_R,
-    re.UNICODE,
-)
-
-# Separate locative suffix that must be attached (apostrophe + space, or unambiguous postpositional -(s)ın da).
-RE_APOS_SPACE_LOC = re.compile(
-    r"([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ0-9]+)(['\u2019\u2018])[ \t]+(de|da|te|ta)" + WORD_BOUND_R,
-    re.UNICODE,
-)
-_AYRI_HAL_BASES = {
-    "bun": "bunda", "şun": "şunda",
-    "arasın": "arasında", "arkasın": "arkasında", "ortasın": "ortasında",
-    "esnasın": "esnasında", "sırasın": "sırasında", "sayesin": "sayesinde",
-    "çevresin": "çevresinde", "bölgesin": "bölgesinde", "içerisin": "içerisinde",
-    "dışarısın": "dışarısında", "konusun": "konusunda", "karşısın": "karşısında",
-    "neticesin": "neticesinde", "çerçevesin": "çerçevesinde",
-    "doğrultusun": "doğrultusunda", "noktasın": "noktasında",
-    "aşamasın": "aşamasında", "süresin": "süresinde", "üzerin": "üzerinde",
-    "kapsamın": "kapsamında", "durumun": "durumunda", "sonucun": "sonucunda",
-    "ortamın": "ortamında", "dönemin": "döneminde",
-}
-RE_AYRI_HAL_EKI = re.compile(
-    WORD_BOUND_L + r"(" + "|".join(sorted(_AYRI_HAL_BASES, key=len, reverse=True)) + r")[ \t]+(de|da)" + WORD_BOUND_R,
-    re.UNICODE,
-)
-
-# Wrong vowel harmony on separate 'de'/'da' (conservative: skips mid-sentence proper nouns, acronyms, loanword finals).
-RE_DEDA_HARMONY = re.compile(
-    WORD_BOUND_L + r"([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ]{1,})[ \t]+(de|da)" + WORD_BOUND_R,
-    re.UNICODE,
-)
-_DEDA_HARMONY_LOAN_FINALS = frozenset("ltkpf")
-_DEDA_HARMONY_EXCL = frozenset({
-    "saat", "hayal", "kalp", "hal", "hâl", "alkol", "kontrol", "rol", "gol",
-    "sembol", "normal", "lokal", "ideal", "harf", "kabul", "meşgul", "usul",
-    "dikkat", "hakikat", "sıhhat", "vakit", "mahsul", "mefhum", "idrak", "misal",
-    "ihlal", "ihtimal", "ikmal", "imal", "intikal", "işgal", "ithal", "kemal",
-    "mahal", "melal", "parol", "petrol", "protokol", "sinyal", "sosyal", "tahlil",
-    "tahvil", "vebal", "zeval", "ekol", "ya", "ve", "ki", "ne", "de", "da",
-})
-
-
-def _last_tr_vowel(word):
-    for ch in reversed(word):
-        if ch in "aıouâûeiöüî":
-            return ch
-    return None
-
-
-# --- Turkish 'ki' (bağlaç vs. sıfat yapan -ki vs. ilgi zamiri -ki) rules & guards ---
-_KI_SUFFIX_TAIL = r"(?:kiler(?:[ei]|d[ae]n?|in)?|kin(?:i|e|de|den|in)?|ki)"
-_KI_TIME_FIX_MAP = {
-    "dün ki": "dünkü", "dün kü": "dünkü", "dünki": "dünkü",
-    "bugün ki": "bugünkü", "bugün kü": "bugünkü", "bugünki": "bugünkü",
-    "bu günkü": "bugünkü", "bu günki": "bugünkü", "bu gün kü": "bugünkü",
-    "öbür ki": "öbürkü", "öbür kü": "öbürkü", "öbürki": "öbürkü",
-}
-RE_KI_TIME_HARMONY = re.compile(
-    WORD_BOUND_L + r"(" + "|".join(sorted(_KI_TIME_FIX_MAP, key=len, reverse=True)) + r")" + WORD_BOUND_R,
-    re.UNICODE,
-)
-_KI_TIME_LOC_BASES = (
-    "yarın", "şimdi", "önce", "sonra", "evvel", "demin", "sabah", "akşam",
-    "gece", "öğle", "geçen", "öte", "beri", "karşı", "aşağı", "yukarı",
-)
-RE_KI_TIME_LOC_AYRI = re.compile(
-    WORD_BOUND_L + r"(" + "|".join(_KI_TIME_LOC_BASES) + r")[ \t]+(" + _KI_SUFFIX_TAIL + r")" + WORD_BOUND_R,
-    re.UNICODE,
-)
-# Locative -da/-de/-ta/-te + separate -ki (e.g., "evde ki", "masada kiler", "Türkiye'de ki").
-RE_KI_LOC_AYRI = re.compile(
-    WORD_BOUND_L
-    + r"([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ0-9]+(?:['\u2019\u2018](?:da|de|ta|te)|(?:da|de|ta|te)))[ \t]+("
-    + _KI_SUFFIX_TAIL + r")"
-    + WORD_BOUND_R,
-    re.UNICODE,
-)
-RE_KI_CORRELATIVE_BEFORE = re.compile(r"\b(?:öyle\s+(?:bir\s+)?|o\s+kadar\s+|ne\s+kadar\s+)$", re.IGNORECASE)
-# Unambiguous genitive pronouns / possessives / ProperNoun'nın + separate -ki.
-_KI_GENITIVE_PRONOUNS = (
-    "benim", "senin", "onun", "bizim", "sizin", "onların", "kimin", "bunun", "şunun",
-    "kendimin", "kendinin", "kendisinin", "kendimizin", "kendinizin", "kendilerinin",
-    "birinin", "başkasının", "herkesin", "hiçbirinin", "kimsenin", "ötekinin",
-    "berikinin", "diğerinin", "öncekinin", "sonrakinin", "babamın", "annemin",
-    "kardeşimin", "arkadaşımın", "eşimin", "evimin", "işimin", "arabanın",
-    "evin", "okulun", "ülkenin", "şehrin", "insanın", "çocuğun", "kadının",
-    "adamın", "öğrencinin",
-)
-_KI_LOC_AYRI_EXCL = _LOC_DEDA_BASE_STEMS | frozenset({
-    "de", "da", "elbette", "hatta", "yoksa", "acaba", "keşke", "işte", "sözde",
-    "azda", "buda", "şuda", "hâlâ", "hala", "amada", "kısaca", "açıkça", "gerçi",
-})
-RE_KI_GEN_AYRI = re.compile(
-    WORD_BOUND_L
-    + r"(?:([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ0-9]+['\u2019\u2018](?:n[ıiuü]n|[ıiuü]n|[ıiuü]m))|([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ]+))[ \t]+("
-    + _KI_SUFFIX_TAIL + r")"
-    + WORD_BOUND_R,
-    re.UNICODE,
-)
-_KI_GENITIVE_PRONOUNS_SET = frozenset(_KI_GENITIVE_PRONOUNS)
-# Merged conjunction 'ki' after unambiguous discourse words & finite verbs.
-_MERGED_KI_MAP = {
-    "demekki": "demek ki",
-    "kaldıki": "kaldı ki",
-    "varki": "var ki",
-    "yokki": "yok ki",
-    "öyleki": "öyle ki",
-    "böyleki": "böyle ki",
-    "şöyleki": "şöyle ki",
-    "elbetki": "elbet ki",
-    "elbetteki": "elbette ki",
-    "şuki": "şu ki",
-    "buki": "bu ki",
-    "oki": "o ki",
-    "kimki": "kim ki",
-    "nasılki": "nasıl ki",
-    "nedenki": "neden ki",
-    "hemki": "hem ki",
-    "muhakkakki": "muhakkak ki",
-    "şüphesizki": "şüphesiz ki",
-    "kesinki": "kesin ki",
-    "aşikârki": "aşikâr ki",
-    "sanırımki": "sanırım ki",
-    "korkarımki": "korkarım ki",
-    "umarımki": "umarım ki",
-    "dilerimki": "dilerim ki",
-    "değilki": "değil ki",
-    "hattaki": "hatta ki",
-    "gerçiki": "gerçi ki",
-    "bilki": "bil ki",
-    "unutmaki": "unutma ki",
-    "anlaşılanki": "anlaşılan ki",
-}
-RE_MERGED_KI_FIXED = re.compile(
-    WORD_BOUND_L + r"(" + "|".join(sorted(_MERGED_KI_MAP, key=len, reverse=True)) + r")" + WORD_BOUND_R,
-    re.UNICODE,
-)
-RE_MERGED_KI_VERB = re.compile(
-    WORD_BOUND_L
-    + r"("
-    + r"[a-zçğıöşüâîû]{2,}[dt][ıiuü]r"
-    + r"|[a-zçğıöşüâîû]{2,}yor(?:um|sun|uz|sunuz|lar)?"
-    + r"|[a-zçğıöşüâîû]{2,}m[ıiuü]ş(?:[ıiuü]m|s[ıiuü]n|[ıiuü]z|s[ıiuü]n[ıi]z|l[ae]r)?"
-    + r"|[a-zçğıöşüâîû]{2,}m[ae]l[ıi](?:y[ıi]m|s[ıi]n|y[ıi]z|s[ıi]n[ıi]z|l[ae]r)?"
-    + r"|[a-zçğıöşüâîû]{2,}(?:se(?:m|n|k|ler|niz)?|sa(?:m|n|k|lar|nız)?)"
-    + r"|(?:(?:" + "|".join(_SAFE_PAST_VERBS_E) + r")(?:m|n|k|niz|ler)?)"
-    + r"|(?:(?:" + "|".join(_SAFE_PAST_VERBS_A) + r")(?:m|n|k|nız|lar)?)"
-    + r")(ki)"
-    + WORD_BOUND_R,
-    re.UNICODE,
-)
-_MERGED_KI_VERB_EXCL = frozenset({"dımışki", "haseki", "imsaki", "mademki", "oysaki", "meğerki"})
-
-# --- Turkish Roman numeral rules ---
-_ROMAN_VAL = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
-_ROMAN_CANON_RE = re.compile(r"^M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})$")
-
-
-def _roman_to_int(s):
-    total = 0
-    prev = 0
-    for ch in reversed(s):
-        v = _ROMAN_VAL[ch]
-        total += -v if v < prev else v
-        prev = v
-    return total
-
-
-def _int_to_roman(n):
-    if not (1 <= n <= 3999):
-        return None
-    vals = (
-        (1000, "M"), (900, "CM"), (500, "D"), (400, "CD"),
-        (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
-        (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"),
-    )
-    out = []
-    for v, sym in vals:
-        c, n = divmod(n, v)
-        if c:
-            out.append(sym * c)
-    return "".join(out)
-
-
-def _is_canonical_roman(s):
-    return bool(s) and bool(_ROMAN_CANON_RE.match(s))
-
-
-_ROMAN_CONTEXT_WORDS = (
-    r"yüzyıl|yy\.?|Dünya|Savaşı|Balkan|İnönü|Bölüm|Cilt|Madde|Kısım|Fasıl|"
-    r"Murat|Mehmet|Selim|Mahmut|Abdülhamit|Süleyman|Ahmet|Mustafa|Osman|Orhan|"
-    r"Bayezit|Henry|Louis|Elizabeth|Charles|George|John|Paul|Pius|Benedict|Leo"
-)
-# Roman numerals corrupted with Turkish dotted 'İ' (e.g., İİ., İV., XVİİİ., XXİ., İ. Dünya Savaşı).
-RE_ROMAN_DOTTED_I = re.compile(
-    r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])([İIVXLCDM]*İ[İIVXLCDM]*)(?=\.|['\u2019]|(?=[ \t]+(?:"
-    + _ROMAN_CONTEXT_WORDS + r")\b))"
-)
-# Non-canonical Roman numerals (IIII, VV, VIIII, XXXX, LL, CCCC, DD, LXXXX, DCCCC) in Roman context.
-RE_ROMAN_INVALID = re.compile(
-    r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])([IVXLCDM]{2,})(?=\.|['\u2019]|[ \t]+(?:"
-    + _ROMAN_CONTEXT_WORDS + r")\b)"
-)
-# Canonical Roman numeral missing period before 'yüzyıl', 'yy.', 'Dünya Savaşı', etc.
-RE_ROMAN_MISSING_DOT = re.compile(
-    r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3}))"
-    r"([ \t]+)(yüzyıl[a-zçğıöşü]*|yy\.|Dünya[ \t]+Savaşı|Balkan[ \t]+Savaşı|İnönü[ \t]+Savaşı)"
-)
-# Missing space after dot in Roman numerals (e.g., XIV.yüzyıl -> XIV. yüzyıl, II.Dünya -> II. Dünya).
-RE_ROMAN_SPACE_AFTER_DOT = re.compile(
-    r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3}))\."
-    r"(?=(?:yüzyıl|yy\.|Dünya|Balkan|İnönü|Bölüm|Cilt|Madde|Kısım|Fasıl|"
-    r"Murat|Mehmet|Selim|Mahmut|Abdülhamit|Süleyman|Ahmet|Mustafa|Osman|Orhan|Bayezit|Louis|Elizabeth|Henry|Charles|George))"
-)
-# TDK: ordinal Roman numeral takes dot OR apostrophe suffix, never both (II.'nci -> II’nci).
-RE_ROMAN_DOT_APOS = re.compile(
-    r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3}))"
-    r"\.['\u2019\u2018]([a-zçğıöşü]+)"
-)
-
-# --- Nispet eki (-î) vs. belirtme/iyelik (-i) context-aware disambiguation (TDK) ---
-_NISPET_DERIVED_RE = re.compile(
-    WORD_BOUND_L
-    + r"(milli(?:lik|liği|liğ[ei]|leş[a-zçğıöşü]*)|resmi(?:lik|liği|liğ[ei]|leş[a-zçğıöşü]*)|ilmi(?:lik|liği|liğ[ei]))"
-    + WORD_BOUND_R,
-    re.UNICODE,
-)
-_NISPET_VE_TAIL = (
-    r"|ve[ \t]+(?:özel|teknik|fenn[iî]|din[iî]|mill[iî]|resm[iî]|asker[iî]|edeb[iî]|tarih[iî]|"
-    r"fikr[iî]|siyas[iî]|hukuk[iî]|madd[iî]|manev[iî]|ahlak[iî]|sına[iî]|iktisad[iî]|ticar[iî]|"
-    r"idar[iî]|kültürel|sosyal|pratik|teorik|bilimsel|felsef[iî]|sivil)"
-)
-_NISPET_COLLOCATIONS = {
-    "resmi": (
-        "resmî",
-        r"(?:gazete|tatil|kurum|kuruluş|makam|daire|belge|evrak|yazı|açıklama|bilgi|veri|"
-        r"rakam|sayı|sonuç|kaynak|dil|ziyaret|tören|görüşme|temas|toplantı|anlaşma|sözleşme|"
-        r"karar|işlem|başvuru|kayıt|izin|görev|yetki|sıfat|kıyafet|üniforma|nikâh|nikah|"
-        r"web|site|hesap|duyuru|tebligat|bildirim|rapor|bülten|para|kur\b|açılış|temsilci|"
-        r"kanal|yayın|mecra|ifade|olarak\b|biçimde\b|şekilde\b|nitelik" + _NISPET_VE_TAIL + r")",
-        r"(?:duvardaki|vesikalık|kendi|çocukluk|mezuniyet|aile|kimlik)\s+$",
-    ),
-    "milli": (
-        "millî",
-        r"(?:eğitim|savunma|takım|bayram|egemenlik|mücadele|park|piyango|kütüphane|marş|"
-        r"gelir|güvenlik|irade|birlik|kimlik|kültür|ekonomi|spor|oyuncu|forma|sınır|servet|"
-        r"değer|şuur|bilinç|tarih|marif|meclis|sanayi|dava|hedef|menfaat|çıkar|politika" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "dini": (
-        "dinî",
-        r"(?:bayram|gün\b|tören|inanç|eğitim|bilgi|kural|vecibe|hüküm|hükümler|metin|kitap|"
-        r"eser|değer|yapı|lider|nikâh|nikah|motif|sembol|duygu|müzik|hayat|konu|mesele|"
-        r"özgürlük|kaynak|alan|kurum|merkez|faaliyet|görev|sorumluluk|baskı|ayrımcılık|"
-        r"kimlik|topluluk|grup|cemaat|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        r"(?:islam|hristiyanlık|yahudilik|budizm|hinduizm|müslümanlık|semavi|hak)\s+$",
-    ),
-    "askeri": (
-        "askerî",
-        r"(?:üs\b|üss|birlik|araç|harekât|harekat|operasyon|okul|lise|akademi|hastane|"
-        r"mahkeme|yargı|darbe|yönetim|rejim|bütçe|harcama|güç|yardım|destek|tatbikat|"
-        r"disiplin|tören|üniforma|kıyafet|tesis|bölge|alan|güvenlik|istihbarat|strateji|"
-        r"teknoloji|sanayi|personel|görev|hizmet|arşiv|kaynak|müdahale|varlık|kuvvet|"
-        r"heyet|ataşe|cezaevi|kışla|liman|uçak|gemi|helikopter|mühimmat|teçhizat|lojistik|"
-        r"eğitim|faaliyet|iş\s+birliği|işbirliği|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        r"(?:türk|rus|alman|amerikan|ingiliz|fransız|yunan|iran|çin|israil|devletin|ordunun|düşman)\s+$",
-    ),
-    "ilmi": (
-        "ilmî",
-        r"(?:çalışma|araştırma|makale|eser|yayın|dergi|toplantı|kurul|heyet|veri|bilgi|"
-        r"yöntem|metot|yaklaşım|düşünce|görüş|kanıt|değer|tartışma|çevre|dernek|faaliyet|"
-        r"derece|unvan|ünvan|birikim|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        r"(?:fizik|kimya|matematik|tıp|hukuk|tarih|edebiyat|sanat|fıkıh|kelam|hadis|tefsir|tasavvuf|yıldız|gök)\s+$",
-    ),
-    "tarihi": (
-        "tarihî",
-        r"(?:eser|bina|yapı|alan|kent|şehir|önem|olay|anı\b|değer|dönem|kişilik|kök|"
-        r"geçmiş|süreç|anıt|köprü|cami|medrese|han\b|hamam|konak|sur\b|mekân|mekan|yer\b|"
-        r"merkez|doku|miras|belge|kayıt|gün\b|an\b|karar|zafer|başarı|rekor|fırsat|dönüm|"
-        r"adım|söz\b|konuşma|sefer|şahsiyet|kimlik|özellik|zenginlik|turizm|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        r"(?:türk|dünya|osmanlı|islam|cumhuriyet|sanat|bilim|edebiyat|müzik|spor|sinema|tiyatro|hukuk|iktisat|siyaset|mimarlık|tıp|doğum|ölüm|başlangıç|bitiş|teslim|yayın|kuruluş|son|son\s+kullanma)\s+$",
-    ),
-    "fikri": (
-        "fikrî",
-        r"(?:mülkiyet|hak\b|haklar|eser|ürün|yapı|çalışma|birikim|altyapı|temel|tartışma|"
-        r"mücadele|özgürlük|hayat|gelişim|takip|açıdan\b|olarak\b|ve\s+sına[iî])",
-        r"(?:iyi\s+bir|kötü\s+bir|yeni\s+bir|böyle\s+bir|kendi|onun|benim|senin)\s+$",
-    ),
-    "edebi": (
-        "edebî",
-        r"(?:eser|metin|tür\b|sanat|değer|dil\b|kişilik|akım|dönem|ürün|çevre|hayat|"
-        r"miras|anlatım|üslup|nitelik|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "hukuki": (
-        "hukukî",
-        r"(?:süreç|durum|sonuç|sorun|destek|yardım|danışmanlık|işlem|düzenleme|zemin|"
-        r"dayanak|gerekçe|metin|çerçeve|sorumluluk|yükümlülük|hak\b|haklar|yol\b|"
-        r"mücadele|nitelik|geçerlilik|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "siyasi": (
-        "siyasî",
-        r"(?:parti|lider|iktidar|güç|yapı|sistem|rejim|düzen|kriz|gerilim|karar|irade|"
-        r"süreç|tarih|hayat|faaliyet|görüş|düşünce|hareket|tutum|destek|baskı|etki|"
-        r"sonuç|alan|çevre|aktör|kimlik|coğrafya|amaç|hedef|ortam|iklim|istikrar|"
-        r"açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "akli": (
-        "aklî",
-        r"(?:denge|meleke|sağlık|yeti|durum|güç|yetersizlik|engel|muhasebe|süreç|"
-        r"çaba|yöntem|kanıt|delil|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "nakli": (
-        "naklî",
-        r"(?:ilim|ilimler|delil|bilgi|rivayet|kaynak|yöntem|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        r"(?:organ|para|hasta\w*|veri\w*|eşya\w*|yolcu|asker|yük|kargo|göçmen)\s+$",
-    ),
-    "şahsi": (
-        "şahsî",
-        r"(?:görüş|fikir|hayat|bilgi|veri|çıkar|menfaat|mesele|sorun|eşya|hak\b|"
-        r"mal\b|mülk|ilişki|karar|tercih|düşünce|hesap|araç|kimlik|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "asli": (
-        "aslî",
-        r"(?:görev|unsur|nitelik|kaynak|konu|kural|şart|hak\b|sorumluluk|iş\b|hedef|"
-        r"amaç|parça|kısım|üye|kadro|faaliyet|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "zihni": (
-        "zihnî",
-        r"(?:gelişim|faaliyet|süreç|yorgunluk|engel|yetersizlik|kapasite|yapı|çaba|"
-        r"hazırlık|beceri|durum|sağlık|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        r"(?:onun|benim|senin|bizim|sizin|onların|kendi|insanın|çocuğun|hastanın)\s+$",
-    ),
-    "bedeni": (
-        "bedenî",
-        r"(?:gelişim|güç|ceza|çaba|yorgunluk|engel|yetersizlik|sağlık|bakım|ihtiyaç|"
-        r"hazırlık|hareket|temas|acı|eğitim|iş\b|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        r"(?:onun|benim|senin|bizim|sizin|onların|kendi|insanın|çocuğun|hastanın)\s+$",
-    ),
-    "ferdi": (
-        "ferdî",
-        r"(?:hak\b|haklar|özgürlük|sorumluluk|başarı|çaba|tercih|gelişim|spor|"
-        r"çıkar|menfaat|hayat|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        r"(?:ailenin|grubun|toplumun|takımın|cemaatin|ülkenin)\s+$",
-    ),
-    "şeri": (
-        "şerî",
-        r"(?:hüküm|hükümler|kural|esas|delil|mahkeme|yargı|hukuk|izin|şart|nikâh|nikah|"
-        r"ceza|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "örfi": (
-        "örfî",
-        r"(?:idare|hukuk|kural|uygulama|ceza|yönetim|mahkeme|kanun|âdet|adet|"
-        r"açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "ahlaki": (
-        "ahlakî",
-        r"(?:değer|kural|sorumluluk|ilke|norm|sorun|görev|boyut|yükümlülük|duruş|"
-        r"çöküş|yozlaşma|eğitim|ölçü|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "vicdani": (
-        "vicdanî",
-        r"(?:kanaat|sorumluluk|hesap|rahatlık|azap|red\b|ret\b|duygu|ölçü|boyut|"
-        r"görev|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "maddi": (
-        "maddî",
-        r"(?:hasar|zarar|kaynak|destek|yardım|imkân|imkan|durum|sıkıntı|zorluk|"
-        r"kayıp|külfet|yük\b|ceza|tazminat|menfaat|çıkar|değer|varlık|kazanç|getiri|"
-        r"katkı|ödül|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "manevi": (
-        "manevî",
-        r"(?:değer|zarar|tazminat|destek|yardım|miras|huzur|güç|duygu|dünya|hayat|"
-        r"gelişim|eğitim|sorumluluk|yükümlülük|tatmin|kazanç|baskı|şiddet|boşluk|"
-        r"açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "ticari": (
-        "ticarî",
-        r"(?:faaliyet|ilişki|anlaşma|sözleşme|işlem|amaç|hedef|kazanç|getiri|kâr|kar\b|"
-        r"zarar|risk|başarı|hayat|dünya|merkez|alan|bölge|araç|gemi|uçuş|marka|sır\b|"
-        r"unvan|ünvan|defter|kayıt|mahkeme|dava|hukuk|iş\b|ortak|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "idari": (
-        "idarî",
-        r"(?:işlem|karar|yapı|sistem|düzen|birim|bölüm|merkez|kadro|personel|görev|"
-        r"yetki|sorumluluk|süreç|soruşturma|yargı|mahkeme|dava|ceza|yaptırım|izin|"
-        r"bina|bölge|sınır|reform|müdahale|kriz|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "iktisadi": (
-        "iktisadî",
-        r"(?:faaliyet|gelişme|büyüme|kriz|sorun|durum|sistem|düzen|yapı|politika|güç|"
-        r"bağımsızlık|ilişki|hayat|tarih|düşünce|teori|model|kalkınma|çıkar|menfaat|"
-        r"açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "mali": (
-        "malî",
-        r"(?:durum|kriz|sorun|destek|yardım|kaynak|yapı|sistem|politika|yıl\b|dönem|"
-        r"tablo|rapor|denetim|yükümlülük|sorumluluk|disiplin|istikrar|bağımsızlık|"
-        r"güç|imkân|imkan|yük\b|külfet|hak\b|işlem|müşavir|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "sınai": (
-        "sınaî",
-        r"(?:mülkiyet|hak\b|haklar|tesis|üretim|ürün|gelişme|faaliyet|bölge|alan|"
-        r"yatırım|kapasite|güç|yapı|devrim|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "hayati": (
-        "hayatî",
-        r"(?:önem|mesele|sorun|konu|karar|risk|tehlike|rol\b|fonksiyon|organ|ihtiyaç|"
-        r"görev|değer|adım|müdahale|bilgi|veri|kaynak|alan|zorunluluk|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "ciddi": (
-        "ciddî",
-        r"(?:sorun|tehlike|risk|hata|hasar|zarar|kriz|sıkıntı|sonuç|durum|değişiklik|"
-        r"gelişme|çaba|çalışma|katkı|fark\b|artış|düşüş|kayıp|yaralanma|hastalık|etki|"
-        r"eleştiri|uyarı|tepki|adım|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "fiili": (
-        "fiilî",
-        r"(?:durum|uygulama|kontrol|işgal|engel|destek|katılım|katkı|müdahale|ortaklık|"
-        r"birliktelik|ayrılık|sınır|güç|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "kanuni": (
-        "kanunî",
-        r"(?:hak\b|haklar|süre\b|zorunluluk|yükümlülük|sorumluluk|temsilci|mirasçı|"
-        r"dayanak|zemin|çerçeve|sınır|şart|düzenleme|işlem|yol\b|yetki|görev|faiz|"
-        r"engel|izin|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "külli": (
-        "küllî",
-        r"(?:irade|zarar|hasar|çözüm|değişim|hata|miktar|sayı|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "kısmi": (
-        "kısmî",
-        r"(?:çözüm|başarı|uygulama|değişiklik|artış|düşüş|iyileşme|sonuç|kabul|ret\b|"
-        r"felç|zamanlı|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "mahalli": (
-        "mahallî",
-        r"(?:idare|seçim|yönetim|meclis|basın|kültür|âdet|adet|gelenek|halk|özellik|"
-        r"birim|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "merkezi": (
-        "merkezî",
-        r"(?:yönetim|sistem|yapı|hükûmet|hükümet|otorite|karar|planlama|denetim|"
-        r"ısıtma|konum|rol\b|yer\b|birim|kurum|idare|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        r"(?:şehir|ilçe|alışveriş|sağlık|kültür|kriz|veri|çağrı|spor|bilim|araştırma|eğitim|hizmet|kontrol|üretim|yönetim|ticaret|iş)\s+$",
-    ),
-    "umumi": (
-        "umumî",
-        r"(?:tuvalet|efkâr|efkar|hayat|ahlak|sağlık|menfaat|kural|durum|görüş|af\b|"
-        r"açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "hususi": (
-        "hususî",
-        r"(?:idare|hayat|iş\b|mesele|konu|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "sıhhi": (
-        "sıhhî",
-        r"(?:tesisat|yardım|malzeme|durum|şart|koşul|hizmet|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "tıbbi": (
-        "tıbbî",
-        r"(?:müdahale|destek|yardım|cihaz|malzeme|atık|bilgi|veri|rapor|tetkik|muayene|"
-        r"tedavi|hata|ihmal|amaç|gerekçe|neden|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "fiziki": (
-        "fizikî",
-        r"(?:yapı|durum|şart|koşul|alan|ortam|mekân|mekan|engel|sınır|temas|güç|"
-        r"şiddet|zarar|hasar|saldırı|görünüm|özellik|gelişim|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "ruhi": (
-        "ruhî",
-        r"(?:durum|sıkıntı|bunalım|çöküntü|sağlık|hastalık|sorun|gelişim|denge|yapı|"
-        r"bozukluk|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        None,
-    ),
-    "hissi": (
-        "hissî",
-        r"(?:bağ\b|yaklaşım|tepki|karar|davranış|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        r"(?:yalnızlık|suçluluk|güven|korku|üzüntü|sevinç|gurur|aidiyet|sorumluluk|eksiklik)\s+$",
-    ),
-    "hayali": (
-        "hayalî",
-        r"(?:dünya|kahraman|karakter|hikâye|hikaye|ihracat|fatura|kişi|varlık|ülke|"
-        r"yer\b|arkadaş|düşman|olarak\b" + _NISPET_VE_TAIL + r")",
-        r"(?:onun|benim|senin|bizim|sizin|onların|kendi|çocuğun|en\s+büyük)\s+$",
-    ),
-    "şekli": (
-        "şeklî",
-        r"(?:şart|kural|unsur|denetim|inceleme|düzey|çerçeve|açıdan\b|olarak\b" + _NISPET_VE_TAIL + r")",
-        r"(?:bunun|yüzünün|cismin|yazının|gövdenin|şeklin|vücudun)\s+$",
-    ),
-}
-_NISPET_COMPILED = [
-    (
-        word,
-        fixed,
-        re.compile(WORD_BOUND_L + r"(" + word + r")[ \t]+" + after_re, re.UNICODE),
-        re.compile(before_re, re.UNICODE) if before_re else None,
-    )
-    for word, (fixed, after_re, before_re) in _NISPET_COLLOCATIONS.items()
-]
-# High-precision reverse check: circumflex nispet 'î' mistakenly placed on possessive/accusative noun.
-_NISPET_ILMI_ADJ_AFTER = re.compile(
-    r"^[ \t]+(?:çalışma|araştırma|makale|eser|yayın|dergi|toplantı|kurul|heyet|veri|bilgi|"
-    r"yöntem|metot|yaklaşım|düşünce|görüş|kanıt|değer|tartışma|çevre|dernek|faaliyet|"
-    r"derece|unvan|ünvan|birikim|açıdan\b)",
-    re.UNICODE,
-)
-_NISPET_EXTRA_RULES = [
-    (
-        re.compile(
-            r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])([İi]slam[ \t]+dinî)(?![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])",
-            re.UNICODE,
-        ),
-        None,  # special: whole-phrase suggestion ['İslam dini', 'İslamî']
-    ),
-    (
-        re.compile(
-            r"(?:[A-ZÇĞİÖŞÜ][a-zçğıöşüâîû]+['\u2019](?:n[ıiuü]n|[ıiuü]n)|[dD]uvardaki|[vV]esikalık|[kK]endi)[ \t]+(resmî)(?=[.,;!?]|\s+(?:çiz|astı|çekti|beğen|paylaş|gördü|sildi|sakla|büyüt|duvarda|albümde|çok\s+|ve\b|var\b|yok\b)|$)",
-            re.UNICODE,
-        ),
-        "resmi",
-    ),
-    (
-        re.compile(
-            r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(?:Hristiyanlık|Yahudilik|Budizm|Hinduizm|Müslümanlık|[sS]emavi)[ \t]+(dinî)(?=[.,;!?]|\s+(?:inançlı|mensup|yayıl|doğru|yaşa|koru|kabul|hak|bir\s+din|oldu|çok\s+|ve\b|olarak\b|var\b|yok\b)|$)",
-            re.UNICODE,
-        ),
-        "dini",
-    ),
-    (
-        re.compile(
-            r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(?:Türk|Dünya|Osmanlı|İslam|Cumhuriyet|[sS]anat|[bB]ilim|[eE]debiyat|[dD]oğum|[öÖ]lüm|[sS]on\s+kullanma)[ \t]+(tarihî)(?=[.,;!?]|\s+(?:boyunca|içinde|önemli|yaklaşı|doldu|geçti|belli|yaz|okumak|çalış|anlat|çok\s+|ve\b|olarak\b|var\b|yok\b)|$)",
-            re.UNICODE,
-        ),
-        "tarihi",
-    ),
-    (
-        re.compile(
-            r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(?:Türk|Rus|Alman|Amerikan|İngiliz|Fransız|Yunan|[dD]üşman)[ \t]+(askerî)(?=[.,;!?]|\s+(?:geldi|gitti|oldu|olarak\b|gördü|bekli|savaş|savun|şehit|esir|yaralan|çok\s+|ve\b|var\b|yok\b)|$)",
-            re.UNICODE,
-        ),
-        "askeri",
-    ),
-    (
-        re.compile(
-            r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(?:[fF]izik|[kK]imya|[mM]atematik|[tT]ıp|[hH]ukuk|[tT]arih|[eE]debiyat|[sS]anat|[fF]ıkıh|[kK]elam|[hH]adis|[tT]efsir|[tT]asavvuf|[bB]ilim|[Oo]nun|[Bb]enim|[Ss]enin|[Bb]izim|[Ss]izin|[Oo]nların|[Kk]endi|[İi]nsanın|[Bb]ilimin|[Aa]limin|[Ââ]limin|[A-ZÇĞİÖŞÜ][a-zçğıöşüâîû]+['\u2019](?:n[ıiuü]n|[ıiuü]n))[ \t]+(ilmî)(?=[.,;!?]|\s+(?:çok\s+|önemli|derin|geniş|büyük|yüksek|art|az\b|yeter|yayıl|öğren|çalış|ve\b|ile\b|de\b|da\b|var\b|yok\b|gibi\b|olan\b|olarak\b)|$)",
-            re.UNICODE,
-        ),
-        "ilmi",
-    ),
-    (
-        re.compile(
-            r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(?:[Oo]nun|[Bb]enim|[Ss]enin|[Bb]izim|[Ss]izin|[Oo]nların|[Kk]endi|[İi]nsanın|[Çç]ocuğun|[Hh]astanın)[ \t]+(zihnî)(?=[.,;!?]|\s+(?:çok\s+|buland|karış|açık|berrak|yorgun|dolu|dağınık|meşgul|var\b|yok\b|ve\b|de\b|da\b)|$)",
-            re.UNICODE,
-        ),
-        "zihni",
-    ),
-    (
-        re.compile(
-            r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(?:[Oo]nun|[Bb]enim|[Ss]enin|[Bb]izim|[Ss]izin|[Oo]nların|[Kk]endi|[İi]nsanın|[Çç]ocuğun|[Hh]astanın)[ \t]+(bedenî)(?=[.,;!?]|\s+(?:çok\s+|yorgun|güçsüz|sağlam|bulun|yere|toprağ|var\b|yok\b|ve\b|de\b|da\b)|$)",
-            re.UNICODE,
-        ),
-        "bedeni",
-    ),
-    (
-        re.compile(
-            r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(?:[Oo]rgan|[Pp]ara|[Hh]asta(?:nın|ların)?|[Vv]eri(?:nin|lerin)?|[Ee]şya(?:nın|ların)?|[Yy]olcu|[Aa]sker|[Yy]ük|[Kk]argo)[ \t]+(naklî)(?=[.,;!?]|\s+(?:yapıl|gerçekleş|sağlan|başla|tamamlan|sırasında|için\b|edild|oldu|var\b|yok\b)|$)",
-            re.UNICODE,
-        ),
-        "nakli",
-    ),
-    (
-        re.compile(
-            r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(?:[Aa]ilenin|[Gg]rubun|[Tt]oplumun|[Tt]akımın|[Cc]emaatin|[Üü]lkenin)[ \t]+(ferdî)(?=[.,;!?]|\s+(?:olarak\b|gibi\b|oldu|olan\b|var\b|yok\b|çok\s+|gibi\b|ve\b|de\b|da\b)|$)",
-            re.UNICODE,
-        ),
-        "ferdi",
-    ),
-    (
-        re.compile(
-            r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(?:[Oo]lay|[Kk]aza|[Ss]uç|[İi]ş|[Tt]oplantı)[ \t]+(mahallî)(?=[.,;!?]|\s+(?:olarak\b|incelen|kapat|güvenlik|belirlen|var\b|yok\b|de\b|da\b)|$)",
-            re.UNICODE,
-        ),
-        "mahalli",
-    ),
-    (
-        re.compile(
-            r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(?:[Şş]ehir|[İi]lçe|[Aa]lışveriş|[Ss]ağlık|[Kk]ültür|[Kk]riz|[Vv]eri|[Çç]ağrı|[Ss]por|[Bb]ilim|[Aa]raştırma|[Ee]ğitim|[Hh]izmet|[Kk]ontrol|[Üü]retim|[Tt]icaret|[İi]ş)[ \t]+(merkezî)(?=[.,;!?]|\s+(?:olarak\b|açıl|kapat|kurul|bulun|inşa|gibi\b|olan\b|oldu|var\b|yok\b|çok\s+|ve\b|de\b|da\b)|$)",
-            re.UNICODE,
-        ),
-        "merkezi",
-    ),
-    (
-        re.compile(
-            r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(?:[Aa]ğır|[Ss]avunma|[Oo]tomotiv|[Tt]ekstil|[Gg]ıda|[İi]laç|[Kk]imya|[Tt]arım|[Tt]urizm|Türk)[ \t]+(sanayî)(?=[.,;!?]|\s+(?:geliş|büyü|üretim|sektör|alan|için\b|olarak\b|var\b|yok\b|ve\b|de\b|da\b)|$)",
-            re.UNICODE,
-        ),
-        "sanayii",
-    ),
-    (
-        re.compile(
-            r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(?:[Oo]nun|[Bb]enim|[Ss]enin|[Bb]izim|[Ss]izin|[Oo]nların|[Kk]endi|[Çç]ocuğun|[Ee]n[ \t]+büyük)[ \t]+(hayalî)(?=[.,;!?]|\s+(?:gerçekleş|gerçek\b|oldu|olan\b|var\b|yok\b|kur|muydu|miydi|ve\b|de\b|da\b)|$)",
-            re.UNICODE,
-        ),
-        "hayali",
-    ),
-    (
-        re.compile(
-            r"(?<![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])(?:[Bb]unun|[Yy]üzünün|[Cc]ismin|[Yy]azının|[Gg]övdenin|[Vv]ücudun)[ \t]+(şeklî)(?=[.,;!?]|\s+(?:değiş|bozul|güzel|aynı|oldu|olan\b|var\b|yok\b|çok\s+|ve\b|de\b|da\b)|$)",
-            re.UNICODE,
-        ),
-        "şekli",
-    ),
-]
-
 # Punctuation spacing & ellipsis rules.
 RE_SPACE_BEFORE_PUNCT = re.compile(r"(?<=\S)[ \t]+([,.;:!?])")
 RE_MISSING_SPACE_AFTER_PUNCT = re.compile(r"([,;:])(?=[A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])")
@@ -3013,21 +2216,6 @@ RE_PHONE_OR_DATE = re.compile(
 )
 # Year / date ranges (2020-2024 or 2020 - 2024) -> U+2013 en-dash.
 RE_YEAR_RANGE = re.compile(r"\b((?:1[0-9]|20)\d{2})\s*-\s*((?:1[0-9]|20)\d{2})\b")
-
-# Decimal numbers written with dot instead of comma in Turkish prose (e.g., %2.51, 1.5 kat, 3.2).
-RE_DECIMAL_DOT = re.compile(
-    r"(?:(?<=%)|(?<=%\s)|(?<=yüzde\s))(\d+)\.(\d+)\b"
-    r"|(?<![.\d])(\d+)\.(\d+)(?![.\d])(?=\s*(?:milyon|milyar|trilyon|kat|yaş|kg|km|cm|mm|gr|gram|litre|derece|puan|oranında|tl|lira|kuruş|dolar|avro|euro)\b)"
-    r"|(?<![.\d])(\d+)\.(\d)(?![.\d])",
-    re.UNICODE,
-)
-# Preceding keywords that indicate a version, section, figure, table, score, or enumeration (keep dot).
-RE_DECIMAL_ENUM_PREFIX = re.compile(
-    r"(?:^\s*|(?:sürüm|versiyon|ver\.|bölüm|madde|kısım|fıkra|bent|başlık|şekil|tablo|"
-    r"resim|çizelge|grafik|ek|no\.?|numara|sayfa|s\.|soru|örnek|adım|konu|ünite|"
-    r"ders|skor|set|saat|aşama|seviye|düzey|kural|özellik|güncelleme|yama|v)\s*)$",
-    re.UNICODE,
-)
 
 # Arrows & mathematical relations (ordered longest first).
 ARROW_MATH_RULES = [
@@ -3084,43 +2272,6 @@ RE_SINGLE_QUOTE_ANY = re.compile(
     r"(?:(?<=^)|(?<=[\s(\[“\"«]))(['\u2018])([^'\u2019\n]+)(['\u2019])(?:(?=$)|(?=[\s.,;:!?)\]”\"»]))"
 )
 RE_APOSTROPHE = re.compile(r"(?<=[\wçğıöşüÇĞİÖŞÜâîûÂÎÛ])'(?=[\wçğıöşüÇĞİÖŞÜâîûÂÎÛ])")
-
-# Value + unit -> non-breaking space (U+00A0) between number and unit (longest first).
-# Only Turkish/SI-localized variants are offered (aligned with KDE KSysGuardFormatter.po;
-# '%' is handled separately by RE_PERCENT_SPACE / RE_PERCENT_AFTER).
-NBSP = "\u00a0"
-UNITS_LIST = (
-    "KiB/sn", "MiB/sn", "GiB/sn", "TiB/sn", "PiB/sn",
-    "Kib/sn", "Mib/sn", "Gib/sn", "Tib/sn", "Pib/sn",
-    "kB/sn", "MB/sn", "GB/sn", "TB/sn", "PB/sn",
-    "kb/sn", "Mb/sn", "Gb/sn", "Tb/sn", "Pb/sn",
-    "km/sa", "m/sn", "B/sn", "b/sn",
-    "kWsa", "MWsa", "GWsa", "TWsa", "PWsa", "sn⁻¹",
-    "kcal", "Wsa",
-    "KiB", "MiB", "GiB", "TiB", "PiB",
-    "kHz", "MHz", "GHz", "THz", "PHz",
-    "MPa", "kPa", "hPa",
-    "RPM", "dBm",
-    "°C", "°F",
-    "kB", "MB", "GB", "TB", "PB",
-    "Hz", "kV", "MV", "GV", "TV", "PV", "mV",
-    "kW", "MW", "GW", "TW", "PW",
-    "kA", "MA", "GA", "TA", "PA", "mA",
-    "kJ", "MJ", "kN",
-    "kg", "mg", "µg", "km", "cm", "mm", "µm", "nm",
-    "m²", "m³", "km²", "cm²", "cm³",
-    "mL", "ml", "dL", "cL", "lt",
-    "ms", "µs", "ns", "sn", "dk", "sa",
-    "bit", "dB", "cal", "bar", "Pa",
-    "lx", "lm", "mol", "TL",
-    "g", "t", "m", "L", "W", "V", "A", "Ω", "J", "N", "B", "K",
-)
-_UNITS_RE_BODY = "|".join(re.escape(u) for u in UNITS_LIST)
-RE_VALUE_UNIT = re.compile(
-    r"(?<![A-Za-z0-9.,])(\d+(?:[.,]\d+)?)(?:°[ \t]+([CF])|([ \t]*)("
-    + _UNITS_RE_BODY
-    + r"))(?![A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ0-9²³⁻¹/])"
-)
 
 # Ampersand in Turkish prose (not used in Turkish -> 've').
 RE_AMPERSAND = re.compile(r"&")
@@ -3288,16 +2439,6 @@ def _fix_kisaltma_eki(orig):
     return [f"{acro}’{new_suf}"]
 
 
-def _decimal_in_enum_context(text_lower, start, end):
-    """Return True if a matched X.Y dot decimal looks like a version, section, or enumeration."""
-    before = text_lower[max(0, start - 24):start]
-    if RE_DECIMAL_ENUM_PREFIX.search(before):
-        return True
-    if end < len(text_lower) and text_lower[end] == ".":
-        return True
-    return False
-
-
 def _special_case_suggestions(rule_id, orig, suggs):
     """Dispatch dynamic/case-preserving suggestion builders for DIL_YARESI_CASE_RULES."""
     if rule_id == "dy_gr_ses_dusmeli_cekimeki":
@@ -3438,8 +2579,11 @@ def _special_dy_suggestions(rule_id, matched_l, suggs, has_inf):
 # ===========================================================================
 
 
-def check_paragraph(text):
-    """Analyze a single paragraph and return non-overlapping findings sorted by start offset."""
+def check_paragraph(text, strict=False):
+    """Analyze a single paragraph and return non-overlapping findings sorted by start offset.
+
+    strict also reports ambiguous cases that are silent by default (e.g. 'askeri hastaneye').
+    """
     if not text or not text.strip():
         return []
 
@@ -3449,7 +2593,7 @@ def check_paragraph(text):
     text_lower = text.translate(TR_LOWER_TABLE)
 
     def add(start, end, rule_id, category, short_msg, full_msg, suggestions):
-        if _overlaps((start, end), seen_spans):
+        if overlaps((start, end), seen_spans):
             return
         seen_spans.append((start, end))
         findings.append({
@@ -3479,7 +2623,7 @@ def check_paragraph(text):
     # 2. Core static & morphological rules (matched on 1-to-1 TR_LOWER_TABLE).
     for rule_id, cat, regex, short_msg, full_msg, sugg_fn in COMPILED_WORD_RULES:
         for m in regex.finditer(text_lower):
-            if _overlaps((m.start(), m.end()), url_spans):
+            if overlaps((m.start(), m.end()), url_spans):
                 continue
             orig = text[m.start():m.end()]
             raw_suggs = sugg_fn(m)
@@ -3491,7 +2635,7 @@ def check_paragraph(text):
     # 2b. Dil Yâresi case-sensitive rules (capitalization, acronyms, proper nouns).
     for rule_id, cat, regex, short_msg, full_msg, suggs, _has_inf in COMPILED_DY_CASE_RULES:
         for m in regex.finditer(text):
-            if _overlaps((m.start(), m.end()), url_spans):
+            if overlaps((m.start(), m.end()), url_spans):
                 continue
             orig = text[m.start():m.end()]
             case_suggs = _special_case_suggestions(rule_id, orig, suggs)
@@ -3500,7 +2644,7 @@ def check_paragraph(text):
     # 2c. Dil Yâresi case-insensitive rules (matched on 1-to-1 TR_LOWER_TABLE).
     for rule_id, cat, regex, short_msg, full_msg, suggs, has_inf in COMPILED_DY_WORD_RULES:
         for m in regex.finditer(text_lower):
-            if _overlaps((m.start(), m.end()), url_spans):
+            if overlaps((m.start(), m.end()), url_spans):
                 continue
             orig = text[m.start():m.end()]
             dy_suggs = _special_dy_suggestions(rule_id, m.group(0), suggs, has_inf)
@@ -3513,7 +2657,7 @@ def check_paragraph(text):
     # 2d. Ömer Asım Aksoy (Dil Yanlışları) rules (matched on 1-to-1 TR_LOWER_TABLE).
     for rule_id, cat, regex, short_msg, full_msg, suggs, has_inf in COMPILED_AKSOY_RULES:
         for m in regex.finditer(text_lower):
-            if _overlaps((m.start(), m.end()), url_spans):
+            if overlaps((m.start(), m.end()), url_spans):
                 continue
             orig = text[m.start():m.end()]
             oa_suggs = _special_oa_suggestions(rule_id, m.group(0), suggs, has_inf)
@@ -3527,7 +2671,7 @@ def check_paragraph(text):
     for m in RE_DUP_WORD.finditer(text_lower):
         if m.group(1) in VALID_REDUPLICATIONS:
             continue
-        if m.start() >= 2 and text[m.start() - 1] in _APOS_CHARS and text[m.start() - 2].isalnum():
+        if m.start() >= 2 and text[m.start() - 1] in APOS_CHARS and text[m.start() - 2].isalnum():
             continue
         orig_w = text[m.start(1):m.end(1)]
         add(
@@ -3538,492 +2682,15 @@ def check_paragraph(text):
             [orig_w],
         )
 
-    # 3b. Turkish -de/-da / de/da / te/ta rules (runs before RE_APOSTROPHE to keep full-word suggestions clean).
-    for m in RE_MERGED_DEDA_APOS.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        base, apos, loc, conj = m.group(1), m.group(2), m.group(3), m.group(4)
-        loc_l, conj_l = tr_lower(loc), tr_lower(conj)
-        if (loc_l in ("de", "te") and conj_l != "de") or (loc_l in ("da", "ta") and conj_l != "da"):
-            continue
-        add(
-            m.start(), m.end(),
-            "deda_merged_double", "grammar",
-            f"Bağlaç ayrı yazılır: ‘{loc_l} {conj_l}’",
-            "Bulunma durumu ekinden sonra gelen bağlaç olan ‘de/da’ ayrı yazılır (örn. Türkiye’de de, Ankara’da da).",
-            [f"{base}\u2019{loc_l} {conj_l}"],
-        )
-
-    for m in RE_MERGED_DEDA.finditer(text_lower):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        word = m.group(0)
-        # Skip capitalized proper-noun entries without apostrophe (e.g., Alidede, Karadede).
-        if text[m.start()].isupper() and m.start() > 0 and text[m.start() - 1] not in ".!?\n\t \"“‘(":
-            continue
-        if word in _DEDA_DOUBLE_WHOLE_EXCL:
-            continue
-        loc_stem = word[:-2]
-        if loc_stem in _LOC_DEDA_BASE_STEMS or loc_stem.endswith(_LOC_DEDA_STEM_SUFFIX_EXCL):
-            continue
-        orig = text[m.start():m.end()]
-        loc_part, conj_part = word[:-2], word[-2:]
-        sugg = preserve_case(orig, f"{loc_part} {conj_part}")
-        add(
-            m.start(), m.end(),
-            "deda_merged_double", "grammar",
-            f"Bağlaç ayrı yazılır: ‘{sugg}’",
-            "Bulunma durumu ekinden (-de/-da/-te/-ta) sonra gelen bağlaç ‘de/da’ ayrı yazılır (örn. evde de, okulda da, sokakta da).",
-            [sugg],
-        )
-
-    for m in RE_BAGLAC_TE_TA.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        prev_orig, teta_orig = m.group(1), m.group(2)
-        prev_l, teta_l = tr_lower(prev_orig), tr_lower(teta_orig)
-        after = text[m.end():m.end() + 24]
-        before = text[max(0, m.start() - 2):m.start()]
-        if RE_TETA_META_AFTER.match(after):
-            continue
-        if before.endswith(("/", "'", "\u2018", "\u201c", '"')):
-            continue
-        if teta_l == "ta":
-            if RE_TA_ADVERB_AFTER.match(after):
-                continue
-            # Skip 'ta ... kadar' adverbial distance/time constructions.
-            if re.search(r"\bkadar\b", text_lower[m.end():m.end() + 40]):
-                continue
-        lv = _last_tr_vowel(prev_l)
-        if not lv:
-            continue
-        # Only flag matching harmony (front + 'te', back + 'ta') so odd typos aren't mis-corrected.
-        is_front = lv in "eiöüî"
-        if (is_front and teta_l != "te") or (not is_front and teta_l != "ta"):
-            continue
-        conj = "de" if is_front else "da"
-        if prev_orig[0].isupper() and m.start() > 0 and text[m.start() - 1] not in ".!?\n\t \"“‘(":
-            loc_form = f"{prev_orig}\u2019{teta_l}"
-        else:
-            loc_form = f"{prev_orig}{teta_l}"
-        if prev_l in _TETA_CONJ_ONLY or prev_l.endswith(_TETA_GERUND_ENDINGS):
-            suggs = [f"{prev_orig} {conj}"]
-        else:
-            suggs = [f"{prev_orig} {conj}", loc_form]
-        add(
-            m.start(), m.end(),
-            "dy_gr_baglac_te_ta", "grammar",
-            f"Bağlaç olan ‘{conj}’ ayrı yazılırken ‘{teta_l}’ olmaz",
-            "Bağlaç olan ‘de/da’ ayrı yazılır ve sertleşerek ‘te/ta’ olmaz; bulunma durumu eki ise bitişik yazılır.",
-            suggs,
-        )
-
-    for m in RE_DEDA_VOICELESS_MERGED.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        word_orig = m.group(0)
-        word_l = tr_lower(word_orig)
-        if word_l in _VOICELESS_DEDA_EXCL:
-            continue
-        stem_orig, suf_orig = m.group(1), m.group(2)
-        stem_l, suf_l = tr_lower(stem_orig), tr_lower(suf_orig)
-        lv = _last_tr_vowel(stem_l)
-        if not lv:
-            continue
-        is_front = lv in "eiöüî"
-        if (is_front and suf_l != "de") or (not is_front and suf_l != "da"):
-            continue
-        hard = "te" if is_front else "ta"
-        if stem_orig[0].isupper() and m.start() > 0 and text[m.start() - 1] not in ".!?\n\t \"“‘(":
-            loc_form = f"{stem_orig}\u2019{hard}"
-        else:
-            loc_form = f"{stem_orig}{hard}"
-        conj_form = f"{stem_orig} {suf_l}"
-        if stem_l in _TETA_CONJ_ONLY or stem_l.endswith(("miş", "mış", "muş", "müş", "sek", "sak")):
-            suggs = [conj_form]
-        else:
-            suggs = [loc_form, conj_form]
-        add(
-            m.start(), m.end(),
-            "deda_voiceless_merged", "grammar",
-            f"Ünsüz benzeşmesi veya ayrı bağlaç: ‘{suggs[0]}’",
-            "Sert ünsüzden (f, s, t, k, ç, ş, h, p) sonra bulunma durumu eki ‘-te/-ta’ olur; bağlaç ‘de/da’ ise ayrı yazılır.",
-            suggs,
-        )
-
-    for m in RE_MERGED_BAGLAC_FIXED.finditer(text_lower):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        orig = text[m.start():m.end()]
-        sugg = preserve_case(orig, _MERGED_BAGLAC_MAP[m.group(1)])
-        add(
-            m.start(), m.end(),
-            "deda_baglac_bitisik", "grammar",
-            f"Bağlaç ayrı yazılır: ‘{sugg}’",
-            "Dahi anlamındaki ‘de/da’ bağlacı kendinden önceki sözcükten ayrı yazılır.",
-            [sugg],
-        )
-
-    for m in RE_MERGED_BAGLAC_COND.finditer(text_lower):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        word = m.group(0)
-        if word in _MERGED_BAGLAC_COND_EXCL:
-            continue
-        stem, conj = m.group(1), m.group(2)
-        if conj in ("te", "ta"):
-            if not ((conj == "te" and stem.endswith("sek")) or (conj == "ta" and stem.endswith("sak"))):
-                continue
-            fixed_conj = "de" if conj == "te" else "da"
-        else:
-            if (conj == "de" and not stem.endswith(("se", "sem", "sen", "sek", "seler", "seniz"))) or (
-                conj == "da" and not stem.endswith(("sa", "sam", "san", "sak", "salar", "sanız"))
-            ):
-                continue
-            fixed_conj = conj
-        orig = text[m.start():m.end()]
-        sugg = preserve_case(orig, f"{stem} {fixed_conj}")
-        add(
-            m.start(), m.end(),
-            "deda_baglac_bitisik", "grammar",
-            f"Bağlaç ayrı yazılır: ‘{sugg}’",
-            "Şart kipindeki eylemden sonra gelen bağlaç ‘de/da’ ayrı yazılır (örn. gelse de, olsa da, ölsem de).",
-            [sugg],
-        )
-
-    for m in RE_MERGED_BAGLAC_YOR.finditer(text_lower):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        orig = text[m.start():m.end()]
-        sugg = preserve_case(orig, f"{m.group(1)} {m.group(2)}")
-        add(
-            m.start(), m.end(),
-            "deda_baglac_bitisik", "grammar",
-            f"Bağlaç ayrı yazılır: ‘{sugg}’",
-            "Şimdiki zamanlı eylemden sonra gelen bağlaç ‘da’ ayrı yazılır (örn. geliyor da, istiyorum da).",
-            [sugg],
-        )
-
-    for m in RE_MERGED_BAGLAC_PAST.finditer(text_lower):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        stem = m.group(1) or m.group(3)
-        conj = m.group(2) or m.group(4)
-        orig = text[m.start():m.end()]
-        sugg = preserve_case(orig, f"{stem} {conj}")
-        add(
-            m.start(), m.end(),
-            "deda_baglac_bitisik", "grammar",
-            f"Bağlaç ayrı yazılır: ‘{sugg}’",
-            "Görülen geçmiş zamanlı eylemden sonra gelen bağlaç ‘de/da’ ayrı yazılır (örn. geldi de, yaptım da).",
-            [sugg],
-        )
-
-    for m in RE_APOS_SPACE_LOC.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        base, _, loc = m.group(1), m.group(2), m.group(3)
-        add(
-            m.start(), m.end(),
-            "deda_ayri_hal_eki", "grammar",
-            f"Kesme işaretinden sonra boşluk bırakılmaz: ‘{base}\u2019{tr_lower(loc)}’",
-            "Özel adlara ve sayılara gelen bulunma durumu eki kesme işaretinden sonra bitişik yazılır.",
-            [f"{base}\u2019{tr_lower(loc)}"],
-        )
-
-    for m in RE_AYRI_HAL_EKI.finditer(text_lower):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        base, deda = m.group(1), m.group(2)
-        expected = _AYRI_HAL_BASES[base]
-        if not expected.endswith(deda):
-            continue
-        orig = text[m.start():m.end()]
-        sugg = preserve_case(orig, expected)
-        add(
-            m.start(), m.end(),
-            "deda_ayri_hal_eki", "grammar",
-            f"Bulunma durumu eki bitişik yazılır: ‘{sugg}’",
-            "Bu yapıdaki ‘-de/-da’ bulunma durumu ekidir ve önceki sözcüğe bitişik yazılır.",
-            [sugg],
-        )
-
-    for m in RE_DEDA_HARMONY.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        prev_orig, deda_w = m.group(1), m.group(2)
-        # Skip mid-sentence capitalized proper nouns / acronyms (e.g., "Kemal de", "Paris de", "ABD de").
-        if prev_orig[0].isupper() and m.start() > 0 and text[m.start() - 1] not in ".!?\n\t \"“‘(":
-            continue
-        if prev_orig.isupper() and len(prev_orig) > 1:
-            continue
-        prev_w = tr_lower(prev_orig)
-        if prev_w in _DEDA_HARMONY_EXCL:
-            continue
-        if len(prev_w) == 1 and prev_w not in ("o",):
-            continue
-        if prev_w[-1] in _DEDA_HARMONY_LOAN_FINALS:
-            continue
-        if m.start() > 0 and text[m.start() - 1] in _APOS_CHARS:
-            continue
-        lv = _last_tr_vowel(prev_w)
-        if not lv:
-            continue
-        is_front = lv in "eiöüî"
-        expected = "de" if is_front else "da"
-        if deda_w == expected:
-            continue
-        add(
-            m.start(2), m.end(2),
-            "deda_vowel_harmony", "grammar",
-            f"Ünlü uyumu: ‘{prev_orig} {expected}’",
-            f"Büyük ünlü uyumuna göre ‘{prev_orig}’ sözcüğünden sonra bağlaç olan ‘{expected}’ kullanılır (‘{deda_w}’ değil).",
-            [expected],
-        )
-
-    # 3c. Turkish 'ki' (bağlaç vs. sıfat yapan -ki vs. ilgi zamiri -ki) rules (before RE_APOSTROPHE).
-    for m in RE_KI_TIME_HARMONY.finditer(text_lower):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        orig = text[m.start():m.end()]
-        sugg = preserve_case(orig, _KI_TIME_FIX_MAP[m.group(1)])
-        add(
-            m.start(), m.end(),
-            "ki_zaman_harmony", "grammar",
-            f"Bitişik ve ünlü uyumlu yazım: ‘{sugg}’",
-            "TDK kuralına göre ‘dünkü’, ‘bugünkü’ ve ‘öbürkü’ sözcükleri bitişik ve ‘-kü’ ile yazılır.",
-            [sugg],
-        )
-
-    for m in RE_KI_TIME_LOC_AYRI.finditer(text_lower):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        orig = text[m.start():m.end()]
-        sugg = preserve_case(orig, f"{m.group(1)}{m.group(2)}")
-        add(
-            m.start(), m.end(),
-            "ki_ayri_ek", "grammar",
-            f"Sıfat yapan ‘-ki’ bitişik yazılır: ‘{sugg}’",
-            "Zaman ve yer bildiren sözcüklere gelen sıfat yapan ‘-ki’ eki bitişik yazılır (örn. yarınki, şimdiki, önceki, akşamki).",
-            [sugg],
-        )
-
-    for m in RE_KI_LOC_AYRI.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        base_orig, ki_orig = m.group(1), m.group(2)
-        base_l = tr_lower(base_orig)
-        if base_l in _KI_LOC_AYRI_EXCL:
-            continue
-        ki_l = tr_lower(ki_orig)
-        before = text[max(0, m.start() - 20):m.start()]
-        if ki_l == "ki" and RE_KI_CORRELATIVE_BEFORE.search(before):
-            continue
-        base_norm = base_orig.replace("'", "\u2019").replace("\u2018", "\u2019")
-        sugg = f"{base_norm}{ki_l}"
-        add(
-            m.start(), m.end(),
-            "ki_ayri_ek", "grammar",
-            f"Sıfat yapan ‘-ki’ bitişik yazılır: ‘{sugg}’",
-            "Bulunma durumu ekinden (-da/-de/-ta/-te) sonra gelen sıfat yapan ‘-ki’ eki bitişik yazılır (örn. evdeki, masadaki, Türkiye’deki).",
-            [sugg],
-        )
-
-    for m in RE_KI_GEN_AYRI.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        if m.group(2) is not None and tr_lower(m.group(2)) not in _KI_GENITIVE_PRONOUNS_SET:
-            continue
-        base_orig = m.group(1) or m.group(2)
-        ki_l = tr_lower(m.group(3))
-        base_norm = base_orig.replace("'", "\u2019").replace("\u2018", "\u2019")
-        sugg = f"{base_norm}{ki_l}"
-        add(
-            m.start(), m.end(),
-            "ki_ayri_ek", "grammar",
-            f"İlgi zamiri ‘-ki’ bitişik yazılır: ‘{sugg}’",
-            "Tamlayan ekinden sonra gelen ilgi zamiri ‘-ki’ bitişik yazılır (örn. benimki, seninki, Ali’ninki).",
-            [sugg],
-        )
-
-    for m in RE_MERGED_KI_FIXED.finditer(text_lower):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        orig = text[m.start():m.end()]
-        sugg = preserve_case(orig, _MERGED_KI_MAP[m.group(1)])
-        add(
-            m.start(), m.end(),
-            "ki_baglac_bitisik", "grammar",
-            f"Bağlaç olan ‘ki’ ayrı yazılır: ‘{sugg}’",
-            "Kalıplaşmış bağlaçlar dışında bağlaç olan ‘ki’ kendinden önceki sözcükten ayrı yazılır (örn. demek ki, kaldı ki, elbette ki).",
-            [sugg],
-        )
-
-    for m in RE_MERGED_KI_VERB.finditer(text_lower):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        word = m.group(0)
-        if word in _MERGED_KI_VERB_EXCL:
-            continue
-        orig = text[m.start():m.end()]
-        sugg = preserve_case(orig, f"{m.group(1)} {m.group(2)}")
-        add(
-            m.start(), m.end(),
-            "ki_baglac_bitisik", "grammar",
-            f"Bağlaç olan ‘ki’ ayrı yazılır: ‘{sugg}’",
-            "Çekimli eylemden sonra gelen bağlaç ‘ki’ her zaman ayrı yazılır (örn. dedi ki, biliyor ki, açıktır ki).",
-            [sugg],
-        )
-
-    # 3d. Turkish Roman numeral rules (runs before RE_APOSTROPHE and punctuation spacing).
-    for m in RE_ROMAN_DOTTED_I.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        raw_rn = m.group(1)
-        fixed_rn = raw_rn.replace("İ", "I")
-        if not _is_canonical_roman(fixed_rn):
-            continue
-        # Single 'İ.' can be a person's initial (e.g., "İ. Yılmaz"); require Roman context word.
-        if raw_rn == "İ":
-            after = text[m.end():m.end() + 24]
-            if not re.match(r"^\.?[ \t]+(?:" + _ROMAN_CONTEXT_WORDS + r")\b", after):
-                continue
-        add(
-            m.start(), m.end(),
-            "roman_turkish_dotted_i", "grammar",
-            f"Romen rakamında noktasız ‘I’ kullanılır: ‘{fixed_rn}’",
-            "Romen rakamlarında Türkçe noktalı ‘İ’ değil, noktasız ‘I’ kullanılır (örn. II. Dünya Savaşı, XVIII. yüzyıl).",
-            [fixed_rn],
-        )
-
-    for m in RE_ROMAN_INVALID.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        raw_rn = m.group(1)
-        if _is_canonical_roman(raw_rn):
-            continue
-        val = _roman_to_int(raw_rn)
-        canon = _int_to_roman(val)
-        if not canon or canon == raw_rn:
-            continue
-        add(
-            m.start(), m.end(),
-            "roman_invalid_canonical", "grammar",
-            f"Geçersiz Romen rakamı: ‘{canon}’",
-            f"‘{raw_rn}’ standart Romen rakamı yazımına uymuyor; doğru biçim ‘{canon}’ ({val}) olmalıdır.",
-            [canon],
-        )
-
-    for m in RE_ROMAN_DOT_APOS.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        rn, suf = m.group(1), m.group(2)
-        if not rn:
-            continue
-        add(
-            m.start(), m.end(),
-            "roman_dot_apostrophe", "punctuation",
-            f"Nokta ve kesme birlikte kullanılmaz: ‘{rn}\u2019{suf}’",
-            "TDK kuralına göre sıra sayılarına gelen ek kesme işaretiyle ayrıldığında ayrıca nokta konmaz (örn. II’nci, IV’üncü).",
-            [f"{rn}\u2019{suf}"],
-        )
-
-    for m in RE_ROMAN_MISSING_DOT.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        rn, sp, nxt = m.group(1), m.group(2), m.group(3)
-        if not rn:
-            continue
-        add(
-            m.start(1), m.end(1),
-            "roman_missing_dot", "punctuation",
-            f"Sıra bildiren Romen rakamından sonra nokta: ‘{rn}.’",
-            "TDK kuralına göre yüzyıl, savaş ve sıra bildiren Romen rakamlarından sonra nokta konur (örn. XIV. yüzyıl, II. Dünya Savaşı).",
-            [f"{rn}."],
-        )
-
-    for m in RE_ROMAN_SPACE_AFTER_DOT.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        rn = m.group(1)
-        if not rn:
-            continue
-        add(
-            m.start(), m.end(),
-            "roman_space_after_dot", "punctuation",
-            f"Noktadan sonra boşluk: ‘{rn}. ’",
-            "Romen rakamındaki noktadan sonra bir boşluk bırakılır (örn. XIV. yüzyıl, II. Dünya Savaşı).",
-            [f"{rn}. "],
-        )
-
-    # 3e. Nispet eki (-î) vs. belirtme/iyelik (-i) disambiguation (TDK).
-    for m in _NISPET_DERIVED_RE.finditer(text_lower):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        raw = m.group(1)
-        orig = text[m.start():m.end()]
-        if raw.startswith("milli"):
-            fixed = "millî" + raw[5:]
-        elif raw.startswith("resmi"):
-            fixed = "resmî" + raw[5:]
-        else:
-            fixed = "ilmî" + raw[4:]
-        sugg = preserve_case(orig, fixed)
-        add(
-            m.start(), m.end(),
-            "nispet_i_missing", "grammar",
-            f"Nispet eki düzeltme işaretiyle yazılır: ‘{sugg}’",
-            "TDK kuralına göre nispet eki alan sözcüklere ek getirildiğinde düzeltme işareti (î) korunur (örn. millîlik, millîleşmek, resmîlik, resmîleşmek).",
-            [sugg],
-        )
-
-    for word, fixed, rx, before_rx in _NISPET_COMPILED:
-        for m in rx.finditer(text_lower):
-            s, e = m.start(1), m.end(1)
-            if _overlaps((s, e), url_spans):
-                continue
-            if before_rx and before_rx.search(text_lower[max(0, s - 28):s]):
-                continue
-            orig = text[s:e]
-            sugg = preserve_case(orig, fixed)
-            add(
-                s, e,
-                "nispet_i_missing", "grammar",
-                f"Nispet eki: ‘{sugg}’",
-                f"Bu bağlamda sözcük nispet eki aldığından düzeltme işaretiyle ‘{sugg}’ biçiminde yazılır (TDK).",
-                [sugg],
-            )
-
-    for rx, plain in _NISPET_EXTRA_RULES:
-        for m in rx.finditer(text):
-            s, e = m.start(1), m.end(1)
-            if _overlaps((s, e), url_spans):
-                continue
-            orig = text[s:e]
-            if plain is None:
-                # 'İslam dinî' is ambiguous/wrong: either 'İslam dini' (religion of Islam) or 'İslamî' (Islamic).
-                add(
-                    s, e,
-                    "nispet_i_extra", "grammar",
-                    "Anlam karışıklığı: ‘İslam dini’ veya ‘İslamî’",
-                    "‘İslam dinî’ biçimi belirsizlik yaratır; ‘İslam’ın dini’ anlamındaysa ‘İslam dini’, sıfat olarak ‘İslamî’ kullanılmalıdır (TDK).",
-                    ["İslam dini", "İslamî"],
-                )
-                continue
-            if plain == "ilmi" and _NISPET_ILMI_ADJ_AFTER.match(text_lower[e:e + 24]):
-                continue
-            sugg = preserve_case(orig, plain)
-            add(
-                s, e,
-                "nispet_i_extra", "grammar",
-                f"İyelik/belirtme eki düzeltme işareti almaz: ‘{sugg}’",
-                f"Bu bağlamda sözcük adın iyelik/belirtme durumudur; ‘{orig}’ yerine ‘{sugg}’ yazılır (TDK).",
-                [sugg],
-            )
+    # 3b-3e. Context-aware rule modules (run before RE_APOSTROPHE; order matters).
+    tr_grammar_deda.check(text, text_lower, add, url_spans)
+    tr_grammar_ki.check(text, text_lower, add, url_spans)
+    tr_grammar_roman.check(text, text_lower, add, url_spans)
+    tr_grammar_nispet.check(text, text_lower, add, url_spans, strict)
 
     # 4. Unicode typography, decimal comma, NBSP units, quotes & '&' rules (skip URLs/emails).
     for m in RE_PHONE_OR_DATE.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         add(
             m.start(), m.end(),
@@ -4033,7 +2700,7 @@ def check_paragraph(text):
             [m.group(0).replace("-", "\u2012")],
         )
     for m in RE_YEAR_RANGE.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         add(
             m.start(), m.end(),
@@ -4043,9 +2710,11 @@ def check_paragraph(text):
             [f"{m.group(1)}\u2013{m.group(2)}"],
         )
     for m in RE_PERCENT_AFTER.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
-        num = m.group(1).replace(".", ",")
+        num = m.group(1)
+        if not tr_grammar_number.RE_THOUSANDS.fullmatch(num):
+            num = num.replace(".", ",")
         add(
             m.start(), m.end(),
             "punct_percent_after", "punctuation",
@@ -4055,7 +2724,7 @@ def check_paragraph(text):
         )
     # Capital letter right after lowercase prose/unit abbreviations (e.g. 'vb. Meyveler', '5 dk. Sonra').
     for m in RE_ABBR_UPPER_AFTER.finditer(text):
-        if _overlaps((m.start(3), m.end(3)), url_spans):
+        if overlaps((m.start(3), m.end(3)), url_spans):
             continue
         abbr = m.group(1) or m.group(2)
         next_word = m.group(3)
@@ -4066,22 +2735,10 @@ def check_paragraph(text):
             f"‘{abbr}.’ cümleyi bitirmediğinden özel ad olmayan sonraki sözcük küçük harfle başlamalıdır.",
             [tr_lower(next_word)],
         )
-    for m in RE_DECIMAL_DOT.finditer(text_lower):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        if _decimal_in_enum_context(text_lower, m.start(), m.end()):
-            continue
-        orig = text[m.start():m.end()]
-        add(
-            m.start(), m.end(),
-            "punct_decimal_comma", "punctuation",
-            "Ondalık sayı ayracı virgül olmalıdır",
-            "Türkçede ondalık sayıların kesir kısmı nokta (.) ile değil virgül (,) ile ayrılır (TDK / Dil Yâresi).",
-            [orig.replace(".", ",")],
-        )
+    tr_grammar_number.check_decimals(text, text_lower, add, url_spans)
     for rule_id, regex, sym, msg in ARROW_MATH_RULES:
         for m in regex.finditer(text):
-            if _overlaps((m.start(), m.end()), url_spans):
+            if overlaps((m.start(), m.end()), url_spans):
                 continue
             suggs = [sym]
             if rule_id == "typo_le":
@@ -4094,7 +2751,7 @@ def check_paragraph(text):
                 suggs,
             )
     for m in RE_FRACTION.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         frac = FRACTIONS[m.group(1)]
         add(
@@ -4105,7 +2762,7 @@ def check_paragraph(text):
             [frac],
         )
     for m in RE_DIM.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         add(
             m.start(), m.end(),
@@ -4115,7 +2772,7 @@ def check_paragraph(text):
             [f"{m.group(1)} × {m.group(2)}", f"{m.group(1)}×{m.group(2)}"],
         )
     for m in RE_MULT_SUFFIX.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         add(
             m.start(), m.end(),
@@ -4125,7 +2782,7 @@ def check_paragraph(text):
             [f"{m.group(1)}×"],
         )
     for m in RE_MULT_STAR.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         add(
             m.start(), m.end(),
@@ -4135,7 +2792,7 @@ def check_paragraph(text):
             [f"{m.group(1)} × {m.group(2)}"],
         )
     for m in RE_DIV_MATH.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         add(
             m.start(), m.end(),
@@ -4145,7 +2802,7 @@ def check_paragraph(text):
             [f"{m.group(1)}÷{m.group(2)}"],
         )
     for m in RE_BIN_MINUS.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         add(
             m.start(), m.end(),
@@ -4155,7 +2812,7 @@ def check_paragraph(text):
             [f"{m.group(1)} \u2212 {m.group(2)}"],
         )
     for m in RE_UNARY_MINUS.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         add(
             m.start(), m.end(),
@@ -4165,7 +2822,7 @@ def check_paragraph(text):
             [f"\u2212{m.group(1)}"],
         )
     for m in RE_INTERJ_DASH.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         add(
             m.start(), m.end(),
@@ -4176,7 +2833,7 @@ def check_paragraph(text):
         )
     for rule_id, regex, sym, msg in SYMBOL_RULES:
         for m in regex.finditer(text):
-            if _overlaps((m.start(), m.end()), url_spans):
+            if overlaps((m.start(), m.end()), url_spans):
                 continue
             sugg = f"«{m.group(1)}»" if sym is None else sym
             add(
@@ -4193,22 +2850,10 @@ def check_paragraph(text):
     def _inside_dq(s, e):
         return any(ds < s and e < de for ds, de in dq_spans)
 
-    # Value + unit -> non-breaking space (U+00A0), e.g., 10°C -> 10\u00a0°C, 5 kg -> 5\u00a0kg.
-    for m in RE_VALUE_UNIT.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
-            continue
-        num = m.group(1)
-        unit = f"°{m.group(2)}" if m.group(2) else m.group(4)
-        add(
-            m.start(), m.end(),
-            "typo_unit_nbsp", "typography",
-            f"Bölünmez boşluk: ‘{num} {unit}’",
-            f"TDK/SI kurallarına göre değer ile birim arasına bölünmez boşluk (NBSP, U+00A0) konur ({num} {unit}).",
-            [f"{num}{NBSP}{unit}"],
-        )
+    tr_grammar_number.check_units(text, text_lower, add, url_spans, strict)
 
     for m in RE_DOUBLE_QUOTE.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         inner = m.group(1)
         # Convert nested fake double quotes (''…'') and straight single quotes inside double quotes to ‘…’.
@@ -4230,7 +2875,7 @@ def check_paragraph(text):
             [f"\u201c{inner_fixed}\u201d"],
         )
     for m in RE_DOUBLE_SINGLE_QUOTE.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         inner = m.group(1)
         if not inner or inner[0].isspace() or inner[-1].isspace():
@@ -4253,7 +2898,7 @@ def check_paragraph(text):
                 [f"\u201c{inner_fixed}\u201d"],
             )
     for m in RE_SINGLE_QUOTE_ANY.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         open_q, inner, close_q = m.group(1), m.group(2), m.group(3)
         if _inside_dq(m.start(), m.end()):
@@ -4274,7 +2919,7 @@ def check_paragraph(text):
                 [f"\u201c{inner}\u201d"],
             )
     for m in RE_APOSTROPHE.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         add(
             m.start(), m.end(),
@@ -4284,7 +2929,7 @@ def check_paragraph(text):
             ["\u2019"],
         )
     for m in RE_AMPERSAND.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         add(
             m.start(), m.end(),
@@ -4296,7 +2941,7 @@ def check_paragraph(text):
 
     # 5. Punctuation spacing & ellipsis.
     for m in RE_SPACE_BEFORE_PUNCT.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         add(
             m.start(), m.end(),
@@ -4306,7 +2951,7 @@ def check_paragraph(text):
             [m.group(1)],
         )
     for m in RE_MISSING_SPACE_AFTER_PUNCT.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         add(
             m.start(), m.end(),
@@ -4332,7 +2977,7 @@ def check_paragraph(text):
             [" "],
         )
     for m in RE_ELLIPSIS.finditer(text):
-        if _overlaps((m.start(), m.end()), url_spans):
+        if overlaps((m.start(), m.end()), url_spans):
             continue
         add(
             m.start(), m.end(),

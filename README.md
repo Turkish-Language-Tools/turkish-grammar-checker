@@ -9,7 +9,11 @@ Zero-Java Python-UNO (Lightproof) Turkish grammar and style checker for LibreOff
 ├── Lightproof.py                  # LibreOffice Python-UNO Proofreader entry point
 ├── Lightproof.components          # UNO component descriptor
 ├── Linguistic.xcu                 # GrammarCheckerList registry entry
+├── Jobs.xcu, OptionsDialog.xcu    # Context-menu job and options page registration
+├── dialog/options.xdl             # Options page
 ├── pythonpath/tr_grammar_rules.py # Pure-Python Turkish grammar & style rule engine
+├── pythonpath/tr_grammar_*.py     # de/da, ki, Roman numeral, nispet, number rules; settings; word lists
+├── data/*_nouns.txt               # Curated nouns for tools/build_lexicon.py (`make lexicon`)
 ├── tests/grammar_cases.tsv        # Positive & zero-false-positive regression suite
 ├── tools/test_grammar.py          # Standalone unit test runner
 ├── Makefile
