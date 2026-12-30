@@ -222,8 +222,8 @@ pos	Bu de güzelmiş.	deda_vowel_harmony	da
 pos	Geldi da söylemedi.	deda_vowel_harmony	de
 pos	İlla ki gideceğim.	ki_illaki	İllaki
 pos	Çünki vaktim yok.	ki_cunku	Çünkü
-pos	Tabiki gelirim.	ki_tabiiki	Tabii ki
-pos	Tabi ki öyle.	ki_tabiiki	Tabii ki
+pos	Tabiki gelirim.	ki_tabiiki	Tabiî ki
+pos	Tabi ki öyle.	ki_tabiiki	Tabiî ki
 pos	Dün ki maç güzeldi.	ki_zaman_harmony	Dünkü
 pos	Bugünki toplantı ertelendi.	ki_zaman_harmony	Bugünkü
 pos	Bu günkü hava soğuk.	ki_zaman_harmony	Bugünkü
@@ -305,7 +305,7 @@ neg	Bunu ta baştan söyledim, saat de geçti, hayal de kurma.
 neg	Piyasada fiyatlar arttı, hayatımda ilk kez gördüm, nakde çevirdi.		
 neg	Uhde ve ukde sözcükleri doğrudur, dede de geldi.		
 neg	Mademki geldin, hâlbuki oysaki sanki meğerki çünkü belki illaki.		
-neg	Tabii ki, elbette ki, demek ki, kaldı ki, dünkü, bugünkü, öbürkü.		
+neg	Tabiî ki, elbette ki, demek ki, kaldı ki, dünkü, bugünkü, öbürkü.		
 neg	De ki bana gerçeği, bilin ki bu zor, bakın ki ne oldu.		
 neg	Evdeki masadaki Türkiye’deki benimki seninki Ali’ninki.		
 neg	Haseki Hastanesi ve imsaki bilgiler doğrudur.		
@@ -395,3 +395,94 @@ pos	Tarihi eserler çalındı.	nispet_i_missing	Tarihî
 pos	Türkiye’nin resmi kurumları açıkladı.	nispet_i_missing	resmî
 pos	Bu tarihi eser çok önemli.	nispet_i_missing	tarihî
 pos	Siyasi partilerin kararları açıklandı.	nispet_i_missing	Siyasî
+pos	Tabii gelirim.	sapka_tabii	Tabiî
+pos	Bu çok tabii bir sonuç.	sapka_tabii	tabiî
+pos	Tabii ki geleceğim.	sapka_tabii	Tabiî
+pos	TABİİ afet riski var.	sapka_tabii	TABİÎ
+pos	Bunun olması tabiidir.	sapka_tabii	tabiîdir
+pos	Davranışının tabiiliği hoştu.	sapka_tabii	tabiîliği
+pos	Gayritabii bir durum.	sapka_tabii	Gayritabiî
+pos	Tabi, hemen gelirim.	sapka_tabii	Tabiî
+pos	Geldi. Tabi, geç kaldı.	sapka_tabii	Tabiî
+pos	Tabiki gelir.	ki_tabiiki	Tabiî ki
+pos	Tabi canım, olur.	dy_sp_tabi_tabii	Tabiî canım
+pos	Tâbi afet yaşandı.	dy_ww_tabi_tabii	Tabiî afet
+pos	Bu gelir vergiye tabi.	sapka_tabi	tâbi
+pos	Kanuna tabi kurumlar denetlendi.	sapka_tabi	tâbi
+pos	Yönetmelik hükümlerine tabidir.	sapka_tabi	tâbidir
+pos	Aynı kurallara tabiyiz.	sapka_tabi	tâbiyiz
+pos	Adaylar teste tabi tutuldu.	sapka_tabi	tâbi
+pos	Osmanlı’ya tabi oldular.	sapka_tabi	tâbi
+pos	Ona tabi olmak istemedi.	sapka_tabi	tâbi
+neg	Tabiî ki gelirim, bu çok tabiî bir sonuç.		
+neg	Gelir vergiye tâbi, kurumlar kanuna tâbidir.		
+neg	Adaylar teste tâbi tutuldu, onlar da bize tâbi oldular.		
+neg	Tabiat güzeldir, tabiatıyla seviyoruz.		
+neg	Tabiiyet belgesi istendi.		
+neg	Tabip geldi, tabir caizse iyiydi.		
+neg	Öyle tabi olur mu bilmem.		
+neg	Eve tabi gittik.		
+pos	Einstein bir dahi idi.	sapka_dahi	dâhi
+pos	O gerçek bir dahi.	sapka_dahi	dâhi
+pos	Bir dahi olarak tanındı.	sapka_dahi	dâhi
+pos	Dahi çocuk herkesi şaşırttı.	sapka_dahi	Dâhi
+pos	Genç dahi besteci sahneye çıktı.	sapka_dahi	dâhi
+pos	Bir dahi bilim insanı yetişti.	sapka_dahi	dâhi
+pos	Aradığımı o dahide buldum.	sapka_dahi	dâhide
+pos	Bunu bilen dahide var.	sapka_dahi	dahi de
+pos	Matematik dahisi konuştu.	dy_gr_dahi_cekimli	dâhisi
+pos	Dahiler toplandı.	dy_gr_dahi_cekimli	Dâhiler
+pos	Vergi dahil fiyat budur.	sapka_dahil	dâhil
+pos	VERGİ DAHİL FİYAT.	sapka_dahil	DÂHİL
+pos	Olanaklar dahilinde yapıldı.	sapka_dahil	dâhilinde
+pos	Dahili hat çalmıyor.	sapka_dahil	Dâhilî
+pos	Dahiliye servisine yattı.	sapka_dahil	Dâhiliye
+pos	Dahiyane bir fikir buldu.	sapka_dahil	Dâhiyane
+neg	Bunu ben dahi bilmiyorum.		
+neg	Bir dahi sefere gelirim.		
+neg	Bunu dahi yapamadı, sen dahi gelmedin.		
+neg	Bu dahi çocuk için kolaydı.		
+neg	Einstein bir dâhi idi, dâhi çocuk da öyle.		
+neg	Vergi dâhil fiyat, dâhilî hat ve dâhiliye servisi.		
+neg	Dâhiyane bir fikir, imkânlar dâhilinde.		
+pos	Sen de dahilsin.	sapka_dahil	dâhilsin
+pos	Pazar hariç her gün açık.	sapka_haric	hâriç
+pos	Hariç tutuldu.	sapka_haric	Hâriç
+pos	PAZAR HARİÇ AÇIK.	sapka_haric	HÂRİÇ
+pos	Bunun haricinde sorun yok.	sapka_haric	hâricinde
+pos	Hariçten gazel okuma.	sapka_haric	Hâriçten
+pos	Harici disk aldım.	sapka_haric	Hâricî
+pos	Haricî disk aldım.	sapka_haric	Hâricî
+pos	Hariciye koğuşunda yattı.	sapka_haric	Hâriciye
+pos	Vergi hariçtir.	sapka_haric	hâriçtir
+pos	Haricen satıldı.	sapka_haric	Hâricen
+neg	Pazar hâriç her gün açık, bunun hâricinde sorun yok.		
+neg	Hâricî disk, hâriciye koğuşu, hâriçten gelen ses.		
+neg	Harita, harika, haraç ve harç sözcükleri doğrudur.		
+pos	Kağıt bitti.	sapka_kagit	Kâğıt
+pos	Bu kağıdı imzala.	sapka_kagit	kâğıdı
+pos	Kağıtlar masada duruyor.	sapka_kagit	Kâğıtlar
+pos	Kağıtçıya uğradım.	sapka_kagit	Kâğıtçıya
+pos	KAĞIT BİTTİ.	sapka_kagit	KÂĞIT
+pos	Kağıthane’de oturuyor.	sapka_kagit	Kâğıthane
+pos	Üçkağıtçı biri.	sapka_kagit	Üçkâğıtçı
+pos	Reklam yayımlandı.	sapka_reklam	Reklâm
+pos	Yeni reklamı izledim.	sapka_reklam	reklâmı
+pos	Reklamcılık okuyor.	sapka_reklam	Reklâmcılık
+pos	Televizyon reklamlarında gördüm.	sapka_reklam	reklâmlarında
+pos	REKLAM PANOSU	sapka_reklam	REKLÂM
+neg	Kâğıdı imzaladım, kâğıtçıya ve Kâğıthane’ye uğradım.		
+neg	Reklâmcı yeni reklâmlarını gösterdi.		
+neg	Üçkâğıtçı biri.		
+neg	Bilgi için https://example.com/reklam-kağıt adresine bakın.		
+pos	Hükümet erkanı bu imkansız görevi yaptı.	sapka_hukumet	Hükûmet
+pos	Hükümet erkanı bu imkansız görevi yaptı.	sapka_erkan	erkânı
+pos	Hükümet erkanı bu imkansız görevi yaptı.	sapka_imkan	imkânsız
+pos	Yeni hükümetin kararı açıklandı.	sapka_hukumet	hükûmetin
+pos	HÜKÜMET İSTİFA ETTİ.	sapka_hukumet	HÜKÛMET
+pos	İmkan olursa gelirim.	sapka_imkan	İmkân
+pos	Buna imkanımız yok.	sapka_imkan	imkânımız
+pos	Devlet erkanına sunuldu.	sapka_erkan	erkânına
+neg	Hükûmet erkânı bu imkânsız görevi yaptı.		
+neg	Erkan geldi, Erkan’ın arkadaşı da Erkan gibi.		
+neg	Bu hüküm erken verildi.		

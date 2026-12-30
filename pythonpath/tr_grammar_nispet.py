@@ -1,4 +1,4 @@
-"""Nispet suffix (-î) vs. accusative/possessive (-i) rules."""
+"""Circumflex rules: nispet -î vs. accusative/possessive -i, tabiî/tâbi, dâhi/dahi, dâhil/hâriç, kâğıt, reklâm, hükûmet, imkân, erkân."""
 
 import re
 
@@ -461,7 +461,156 @@ _NISPET_EXTRA_RULES = [
 ]
 
 
+# --- tabiî (doğal, elbette) ve tâbi (bağlı) ---
+_TABII_RE = re.compile(
+    WORD_BOUND_L
+    + r"((?:gayri)?tabi)i(dir|ydi|yse|ymiş|ce|li[kğ][a-zçğıöşü]*|leş[a-zçğıöşü]*)?"
+    + WORD_BOUND_R
+)
+# 'Tabi, gelirim': an interjection at the start of a sentence is 'tabiî', not 'tâbi'.
+_TABI_INTERJECTION_RE = re.compile(r"(?:^|[.!?…][ \t]+)[“\"]?(tabi)(?=[,!])")
+_TABI_TAIL = r"(tabi)(dir(?:ler)?|yiz|ydi(?:ler)?|yse|ymiş|yken|ler)?"
+# Certain: 'tabi tut-/kıl-', and dative + 'tabi ol-'.
+_TABI_VERB_RE = re.compile(
+    WORD_BOUND_L + r"(?:(tabi)(?=[ \t]+(?:tut|kıl)[a-zçğıöşü]*)|([a-zçğıöşüâîû0-9'\u2019]+[ae])[ \t]+(tabi)(?=[ \t]+ol[a-zçğıöşü]*))"
+    + WORD_BOUND_R
+)
+# Words in -a/-e that are not datives, after which 'tabi' means 'of course' ('Öyle tabi olur').
+_NOT_DATIVE = frozenset(
+    "öyle böyle şöyle sonra ama daha bile hatta yine gene işte ise de da niye bence sence aksine tersine "
+    "asla elbette sadece belkide hâlâ hala keşke acaba yoksa oysa nerede burada orada şurada".split()
+)
+# Dative of something one can be subject to: 'vergiye tabi', 'yönetmelik hükümlerine tabi'.
+_TABI_NOUN_RE = re.compile(
+    WORD_BOUND_L
+    + r"(?:kanun|yasa|vergi|kural|hük[üu]m|hükm|şart|koşul|izn|izin|denetim|onay|sınav|test|harc|harç|stopaj|"
+    + r"mevzuat|yönetmeli[kğ]|tüzü[kğ]|rejim|usul|esas|prosedür|ücret|kısıtlama|sınırlama|gümrü[kğ]|ruhsat|"
+    + r"lisans|sözleşme|yükümlülü[kğ]|zorunlulu[kğ]|yetki|irade|karar)"
+    + r"(?:l[ae]r)?(?:[ıiuü]m[ıiuü]z|s?[ıiuü])?[yn]?[ae][ \t]+"
+    + _TABI_TAIL
+    + WORD_BOUND_R
+)
+
+
+def _check_tabi(text, text_lower, add, url_spans):
+    """Offer the traditional circumflex spellings 'tabiî' (natural, of course) and 'tâbi' (subject to)."""
+
+    def report(start, end, fixed, rule_id, meaning, note):
+        if overlaps((start, end), url_spans):
+            return
+        orig = text[start:end]
+        sugg = _match_case(orig, fixed)
+        add(
+            start, end, rule_id, "grammar",
+            f"Düzeltme işareti: ‘{sugg}’",
+            f"{meaning} anlamındaki sözcük geleneksel yazımda ‘{note}’ biçimindedir (güncel TDK yazımı şapkasızdır).",
+            [sugg],
+        )
+
+    for m in _TABII_RE.finditer(text_lower):
+        report(m.start(), m.end(), f"{m.group(1)}î{m.group(2) or ''}", "sapka_tabii", "‘Doğal, elbette’", "tabiî")
+    for m in _TABI_INTERJECTION_RE.finditer(text_lower):
+        report(m.start(1), m.end(1), "tabiî", "sapka_tabii", "‘Doğal, elbette’", "tabiî")
+    for m in _TABI_VERB_RE.finditer(text_lower):
+        group = 1 if m.group(1) else 3
+        if group == 3 and (m.group(2) in _NOT_DATIVE or re.search(r"(?:[dt][ae]|s[ae]|c[ae])$", m.group(2))):
+            continue
+        report(m.start(group), m.end(group), "tâbi", "sapka_tabi", "‘Bağlı, bağımlı’", "tâbi")
+    for m in _TABI_NOUN_RE.finditer(text_lower):
+        report(m.start(1), m.end(), f"tâbi{m.group(2) or ''}", "sapka_tabi", "‘Bağlı, bağımlı’", "tâbi")
+
+
+# --- dâhil, dâhilî, dâhiliye, dâhiyane (always circumflex) and dâhi (genius) vs. dahi (even) ---
+_DAHIL_RE = re.compile(
+    WORD_BOUND_L
+    + r"da(hil(?:dir|di|se|ken|iz|im|sin|siniz|ler|en|in(?:de(?:ki(?:ler)?)?|den|e))?|hil[iî](?:dir|ler)?|"
+    + r"hiliye(?:de|den|ye|nin|yi|ci|cisi|si)?|hiyane|hice)"
+    + WORD_BOUND_R
+)
+# hâriç, hâricî, hâriciye: traditional circumflex; current TDK spelling has none.
+_HARIC_RE = re.compile(
+    WORD_BOUND_L
+    + r"ha(riç(?:tir|ti|se|ken|te(?:ki(?:ler)?)?|ten|ler)?|ric[iî](?:dir|ler)?|"
+    + r"ricin(?:de(?:ki(?:ler)?)?|den|e)|rice(?:n)?|riciye(?:de|den|ye|nin|yi|ci|cisi|si)?)"
+    + WORD_BOUND_R
+)
+# kâğıt (current TDK spelling) and reklâm (traditional), with every suffix and compound.
+_KAGIT_RE = re.compile(WORD_BOUND_L + r"(üç)?kağı([td][a-zçğıöşü]*)" + WORD_BOUND_R)
+_REKLAM_RE = re.compile(WORD_BOUND_L + r"reklam(?!asyon)([a-zçğıöşü]*)" + WORD_BOUND_R)
+# hükûmet, imkân, erkân (current TDK spelling). Capitalized 'Erkan' is a given name and stays silent.
+_HUKUMET_RE = re.compile(WORD_BOUND_L + r"(?:(hük)ü(met)|(imk)a(n)|(erk)a(n))([a-zçğıöşü]*)" + WORD_BOUND_R)
+_DAHI_PERSON = (
+    r"(?:çocu[kğ]|öğrenci|besteci|yazar|ressam|şair|mimar|mucit|müzisyen|sanatçı|matematikçi|fizikçi|kimyager|"
+    r"bilim[ \t]+(?:insan|adam|kadın)|yönetmen|programcı|mühendis|filozof|satranççı|piyanist|heykeltıraş)[a-zçğıöşü]*"
+)
+# 'dahi' (even) never opens a sentence and never follows 'gerçek bir'; 'bir dahi sefere' stays silent.
+_DAHI_RE = re.compile(
+    r"(?:"
+    r"(?:(?:^|[.!?…][ \t]+)[“\"]?|(?<!\w)(?:bir|genç|küçük|ünlü|gerçek|büyük)[ \t]+)(?P<a>dahi)(?=[ \t]+" + _DAHI_PERSON + WORD_BOUND_R + r")"
+    r"|(?<!\w)bir[ \t]+(?P<b>dahi)(?=[ \t]*(?:$|[.,;:!?…])|[ \t]+(?:idi|imiş|ise|değil[a-z]*|olarak|gibi|sayıl[a-zçğıöşü]*)" + WORD_BOUND_R + r")"
+    r")"
+)
+_DAHIDE_RE = re.compile(WORD_BOUND_L + r"dahide" + WORD_BOUND_R)
+
+
+def _match_case(orig, fixed):
+    """preserve_case plus all-capitals words."""
+    if len(orig) > 1 and orig.isupper():
+        return fixed.replace("i", "İ").upper()
+    return preserve_case(orig, fixed)
+
+
+def _check_dahi(text, text_lower, add, url_spans):
+    def report(start, end, fixed, rule_id, full_msg):
+        if overlaps((start, end), url_spans):
+            return
+        suggs = [_match_case(text[start:end], s) for s in fixed]
+        add(start, end, rule_id, "grammar", f"Düzeltme işareti: ‘{suggs[0]}’", full_msg, suggs)
+
+    for m in _DAHIL_RE.finditer(text_lower):
+        fixed = "dâ" + m.group(1)
+        if fixed.startswith("dâhili") and not fixed.startswith(("dâhilin", "dâhiliy", "dâhilim", "dâhiliz")):
+            fixed = "dâhilî" + fixed[6:]
+        report(m.start(), m.end(), [fixed], "sapka_dahil", f"TDK yazımında bu sözcük düzeltme işaretiyle yazılır: ‘{fixed}’.")
+    for m in _HARIC_RE.finditer(text_lower):
+        fixed = "hâ" + m.group(1)
+        if re.fullmatch(r"hâric[iî](?:dir|ler)?", fixed):
+            fixed = "hâricî" + fixed[6:]
+        report(
+            m.start(), m.end(), [fixed], "sapka_haric",
+            f"Bu sözcük geleneksel yazımda ‘{fixed}’ biçimindedir (güncel TDK yazımı şapkasızdır).",
+        )
+    for m in _KAGIT_RE.finditer(text_lower):
+        report(
+            m.start(), m.end(), [f"{m.group(1) or ''}kâğı{m.group(2)}"], "sapka_kagit",
+            "TDK yazımında ‘kâğıt’ sözcüğü ve türevleri düzeltme işaretiyle yazılır.",
+        )
+    for m in _REKLAM_RE.finditer(text_lower):
+        report(
+            m.start(), m.end(), [f"reklâm{m.group(1)}"], "sapka_reklam",
+            "Bu sözcük geleneksel yazımda ‘reklâm’ biçimindedir (güncel TDK yazımı şapkasızdır).",
+        )
+    for m in _HUKUMET_RE.finditer(text_lower):
+        if m.group(5) and text[m.start()] == "E":
+            continue
+        head, tail = next((h, t) for h, t in ((m.group(1), m.group(2)), (m.group(3), m.group(4)), (m.group(5), m.group(6))) if h)
+        word = f"{head}{'û' if head == 'hük' else 'â'}{tail}"
+        rule_id = {"hük": "sapka_hukumet", "imk": "sapka_imkan", "erk": "sapka_erkan"}[head]
+        report(
+            m.start(), m.end(), [word + m.group(7)], rule_id,
+            f"TDK yazımında ‘{word}’ sözcüğü ve türevleri düzeltme işaretiyle yazılır.",
+        )
+    note = "‘Üstün zekâlı’ anlamındaki sözcük ‘dâhi’, ‘bile, de’ anlamındaki sözcük ‘dahi’ biçiminde yazılır (TDK)."
+    for m in _DAHI_RE.finditer(text_lower):
+        group = "a" if m.group("a") else "b"
+        report(m.start(group), m.end(group), ["dâhi"], "sapka_dahi", note)
+    for m in _DAHIDE_RE.finditer(text_lower):
+        report(m.start(), m.end(), ["dâhide", "dahi de"], "sapka_dahi", note)
+
+
 def check(text, text_lower, add, url_spans, strict=False):
+    _check_tabi(text, text_lower, add, url_spans)
+    _check_dahi(text, text_lower, add, url_spans)
     # 3e. Nispet eki (-î) vs. belirtme/iyelik (-i) disambiguation (TDK).
     for m in _NISPET_DERIVED_RE.finditer(text_lower):
         if overlaps((m.start(), m.end()), url_spans):

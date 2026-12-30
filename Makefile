@@ -7,6 +7,7 @@ all: test
 test:
 	$(PYTHON) tools/test_grammar.py --cases tests/grammar_cases.tsv
 	$(PYTHON) tools/test_settings.py
+	$(PYTHON) tools/audit_messages.py
 
 # Regenerate the word lists (needs the turkish-thesaurus checkout).
 THES_IDX ?= ../turkish-thesaurus/th_tr_TR_v2.idx

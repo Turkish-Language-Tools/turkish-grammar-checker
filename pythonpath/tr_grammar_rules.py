@@ -41,6 +41,7 @@ from tr_grammar_common import (
     overlaps,
     preserve_case,
     tr_lower,
+    turkish_quotes,
 )
 
 # ===========================================================================
@@ -1069,7 +1070,7 @@ RAW_RULES = [
     ("ki_cunku", "grammar", r"(?:çün\s+k[iü]|çünki)", "‘çünkü’ bitişik yazılır", "Kalıplaşmış bağlaç ‘çünkü’ bitişik yazılır (TDK).", lambda m: ["çünkü"]),
     ("ki_belki", "grammar", r"bel\s+ki", "‘belki’ bitişik yazılır", "Kalıplaşmış bağlaç ‘belki’ bitişik yazılır (TDK).", lambda m: ["belki"]),
     ("ki_illaki", "grammar", r"ill[aâ]\s+ki", "‘illaki’ bitişik yazılır", "Kalıplaşmış bağlaç ‘illaki’ bitişik yazılır (TDK).", lambda m: ["illaki"]),
-    ("ki_tabiiki", "grammar", r"(?:tabi{1,2}ki|tabi\s+ki)", "‘tabii ki’ olarak ayrı yazılır", "‘Tabii’ çift ‘i’ ile yazılır ve bağlaç olan ‘ki’ ayrı bırakılır (TDK).", lambda m: ["tabii ki"]),
+    ("ki_tabiiki", "grammar", r"(?:tabi{1,2}ki|tabiîki|tabi\s+ki)", "‘tabiî ki’ olarak ayrı yazılır", "‘Elbette’ anlamındaki ‘tabiî’ sözcüğünden sonra gelen bağlaç ‘ki’ ayrı yazılır (güncel TDK yazımı şapkasız ‘tabii ki’dir).", lambda m: ["tabiî ki"]),
     ("ki_neki", "grammar", r"neki", "‘ne ki’ ayrı yazılır", "Bağlaç olan ‘ki’ burada ayrı yazılmalıdır.", lambda m: ["ne ki"]),
     ("ki_iyiki", "grammar", r"iyiki", "‘iyi ki’ ayrı yazılır", "Bağlaç olan ‘ki’ burada ayrı yazılmalıdır.", lambda m: ["iyi ki"]),
 
@@ -1345,7 +1346,7 @@ DIL_YARESI_RULES = (
     ('dy_teyel', 'grammar', 'teğel(?!ti)[a-zçğıöşü]*', '‘teyel’', 'Doğrusu ‘y’ ile ‘teyel / teyellemek’tir (‘teğel’ değil; ‘teğelti’ ayrı sözcüktür).', ('teyel', 'teyellemek')),
     ('dy_st_evlilik_feshi', 'style', 'evliliğ(?:in\\s+fesh(?:i(?:n[ei])?|edil[a-zçğıöşü]*)|i\\s+feshe[td][a-zçğıöşü]*)', "Terim uyumu: 'evliliğin feshedilmesi' yerine 'evlilik birliğine son verilmesi'", "Sözleşmeler için kullanılan 'fesih/feshetmek' yerine evlilik için 'evliliğin mahkeme kararıyla bozulması' veya 'evlilik birliğine son verilmesi' ifadeleri kullanılır.", ('evliliğin mahkeme kararıyla bozulması', 'evlilik birliğine son verilmesi')),
     ('dy_sp_pirim', 'grammar', '(?:(?:teşvik|sigorta|emeklilik|sağlık|işsizlik|performans|satış|maç|galibiyet|başarı|ihracat|üretim|ek)\\s+pirim[a-zçğıöşü]*|pirim(?:ler[a-zçğıöşü]*|li|siz|\\s+(?:öde|yatır|kes|al|ver|topla)[a-zçğıöşü]*))', "Yazım yanlışı: 'pirim' yerine 'prim'", "Ek ödeme anlamındaki sözcük araya 'i' konarak 'pirim' biçiminde değil, 'prim' biçiminde yazılır.", ('prim', 'primi', 'primleri')),
-    ('dy_sp_tabi_tabii', 'grammar', 'tabi\\s+(?:ki|canım|efendim|ya)', "Yazım yanlışı: 'tabi' yerine 'tabii'", "'Elbette, doğal olarak' anlamında kullanılan sözcük tek 'i' ile 'tabi' değil, çift 'i' ile 'tabii' yazılır ('tabi' 'bağımlı' demektir).", ('tabii ki', 'tabii canım', 'tabii efendim')),
+    ('dy_sp_tabi_tabii', 'grammar', 'tabi\\s+(?:ki|canım|efendim|ya)', "Yazım yanlışı: 'tabi' yerine 'tabiî'", "'Elbette, doğal olarak' anlamında kullanılan sözcük 'tabi' değil, 'tabiî' (güncel TDK yazımıyla 'tabii') yazılır ('tabi' 'bağımlı' demektir).", ('tabiî ki', 'tabiî canım', 'tabiî efendim')),
     ('dy_st_damak_tadi', 'style', 'damak\\s+tad[ıa][a-zçğıöşü]*', "Anlatım uyumu: 'damak tadı' yerine 'damak zevki' veya 'ağız tadı'", "'Ağız tadı' ile 'damak zevki' deyimlerinin karıştırılmasından doğan 'damak tadı' yerine 'damak zevki' veya 'ağız tadı' kullanılmalıdır.", ('damak zevki', 'ağız tadı')),
     ('dy_gr_kavga_yapmak', 'grammar', 'kavga\\s+yap(?:mak|m[aı][a-zçğıöşü]*|tı[a-zçğıöşü]*|mış[a-zçğıöşü]*|ıyor[a-zçğıöşü]*|ar[a-zçğıöşü]*|acak[a-zçğıöşü]*|ıp|arak|an)', "Yardımcı fiil uyumu: 'kavga yapmak' yerine 'kavga etmek'", "'Kavga' adı 'yapmak' ile değil, 'etmek' yardımcı fiiliyle birleşir: 'kavga etmek'.", ('kavga etmek',)),
     ('dy_gr_dezenfekte_olmak', 'grammar', 'dezenfekte\\s+ol(?:mak|ma[a-zçğıöşü]*|du[a-zçğıöşü]*|muş[a-zçğıöşü]*|uyor[a-zçğıöşü]*|ur[a-zçğıöşü]*|acak[a-zçğıöşü]*|up|arak|an)', "Yardımcı fiil uyumu: 'dezenfekte olmak' yerine 'dezenfekte edilmek'", "Edilgenlik bildirmek için 'dezenfekte olmak' yerine 'dezenfekte edilmek' kullanılmalıdır.", ('dezenfekte edilmek',)),
@@ -1445,7 +1446,7 @@ DIL_YARESI_RULES = (
     ('dy_tdk_workshop', 'turkish_word', "workshop(?:'?(?:lar[ıa]?|u|a|ta|tan|un))?", 'Yabancı sözcük yerine "çalıştay" önerilir', 'Yabancı kökenli "workshop" sözcüğü yerine Türkçede türetilmiş "çalıştay" sözcüğü tercih edilmelidir.', ('çalıştay',)),
     ('dy_col_kemik_erimesi_yapmak', 'style', 'kemik\\s+erimesi\\s+yap(?:ıyor|ar|tı|mış|mıyor|maz|madı|mamış|abilir|makta)[a-zçğıöşü]*', '"yapmak" yerine "sebep olmak / yol açmak" kullanın', 'Hastalık veya olumsuz bir durumun ortaya çıkması anlatılırken "yapmak" fiili yerine "sebep olmak" veya "yol açmak" ifadeleri tercih edilmelidir.', ('kemik erimesine yol açıyor', 'kemik erimesine sebep oluyor')),
     ('dy_tr_defakto', 'turkish_word', "defakto(?:'?[a-zçğıöşü]+)?", '"defakto" yerine "fiilen / fiilî / de facto" kullanın', '"Defakto" yazımı yanlıştır; Türkçede "fiilen / fiilî / edimsel" karşılıkları veya Latince özgün "de facto" biçimi kullanılmalıdır.', ('fiilen', 'fiilî', 'de facto')),
-    ('dy_gr_duhul_olmak', 'grammar', 'duhul\\s+ol(?:du[a-zçğıöşü]*|uyor[a-zçğıöşü]*|muş[a-zçğıöşü]*|acak[a-zçğıöşü]*|ur[a-zçğıöşü]*|mak?|ma[a-zçğıöşü]*|up|an|sa[a-zçğıöşü]*)', '"duhul olmak" yerine "dahil olmak / girmek" kullanın', '"Duhul" sözcüğü "olmak" yardımcı fiiliyle birleştirilerek "duhul olmak" biçiminde kullanılmaz; "dahil olmak" veya "girmek" kullanılmalıdır.', ('dahil ol', 'gir')),
+    ('dy_gr_duhul_olmak', 'grammar', 'duhul\\s+ol(?:du[a-zçğıöşü]*|uyor[a-zçğıöşü]*|muş[a-zçğıöşü]*|acak[a-zçğıöşü]*|ur[a-zçğıöşü]*|mak?|ma[a-zçğıöşü]*|up|an|sa[a-zçğıöşü]*)', '"duhul olmak" yerine "dahil olmak / girmek" kullanın', '"Duhul" sözcüğü "olmak" yardımcı fiiliyle birleştirilerek "duhul olmak" biçiminde kullanılmaz; "dahil olmak" veya "girmek" kullanılmalıdır.', ('dâhil ol', 'gir')),
     ('dy_tr_etkinlik_gercek', 'style', '(?:imza\\s+günü(?:nü|müzü)?|tören(?:i|ler[ia]?)?|konser(?:i|ler[ia]?)?|festival(?:i|ler[ia]?)?)\\s+gerçekleştir[a-zçğıöşü]*', '"gerçekleştirmek" yerine "düzenlemek / yapmak" kullanın', '"Gerçekleştirmek" fiili hayal veya tasarıyı gerçeğe dönüştürmek anlamındadır; etkinlik, tören, konser veya imza günü için "yapmak" ya da "düzenlemek" kullanılmalıdır.', ('düzenlemek', 'yapmak')),
     ('dy_nufus_nufuz', 'grammar', 'nüfus\\s+(?:et(?:mek?|ti[a-zçğıöşü]*|miş[a-zçğıöşü]*|me[a-zçğıöşü]*|se[a-zçğıöşü]*|sin[a-zçğıöşü]*)|ed(?:iyor[a-zçğıöşü]*|er[a-zçğıöşü]*|ece[kğ][a-zçğıöşü]*|ebil[a-zçğıöşü]*|em[aei][a-zçğıöşü]*|ip|erek|en|il[a-zçğıöşü]*))', '‘nüfuz etmek’ (‘nüfus’ sayım/halktır)', '‘Nüfus’ bir yerde yaşayanların sayısı, ‘nüfuz’ ise içine işleme/etki anlamındadır; doğrusu ‘nüfuz etmek’tir.', ('nüfuz etmek',)),
     ('dy_sp_mustarip_istirap', 'grammar', '(?:muzdari[pb][a-zçğıöşü]*|ızdıra[pb][a-zçğıöşü]*)', 'Doğru yazım: mustarip / ıstırap', 'Güncel yazım kılavuzlarına göre bu sözcüklerin doğru yazımı "muzdarip" ve "ızdırap" değil, "mustarip" ve "ıstırap"tır.', ('mustarip', 'ıstırap')),
@@ -1688,7 +1689,7 @@ DIL_YARESI_RULES = (
     ('dy_ww_mahsun_mahzun', 'grammar', '(?:(?:çok|pek|oldukça|biraz|hayli)\\s+mahsun|mahsun\\s+(?:görün[a-zçğıöşüâîû]*|bir\\s+(?:yüz|bakış|ses|ifade|gülüş|tebessüm|tavır|hal|şekilde)[a-zçğıöşüâîû]*|bakış[a-zçğıöşüâîû]*|gözlerle))', "Yanlış sözcük: üzgün anlamında 'mahzun' olmalı", "'Hüzünlü, üzgün' anlamındaki sözcük 'mahsun' değil, 'mahzun'dur ('mahsun' korunmuş demektir).", ('mahzun',)),
     ('dy_sp_zarar_sapka', 'grammar', 'zarâr[a-zçğıöşüâîû]*', "Yazım hatası: şapkasız 'zarar' / 'zararı' olmalı", "'Zarar' sözcüğünde uzun ünlü yoktur; 'zarârı' biçiminde şapkalı yazılmaz, doğrusu 'zararı'dır.", ('zarar', 'zararı')),
     ('dy_sp_hibe_sapka', 'grammar', 'hîbe[a-zçğıöşüâîû]*', "Yazım hatası: şapkasız 'hibe' olmalı", "'Hibe' sözcüğündeki ilk ünlü kısa olduğundan 'hîbe' biçiminde düzeltme işaretiyle yazılmaz.", ('hibe',)),
-    ('dy_ww_tabi_tabii', 'grammar', '(?:tâbi\\s+ki|(?:gayet|pek|son\\s+derece|en)\\s+tâbi|tâbi\\s+(?:afet|gaz|güzellik|kaynak|ortam|denge|hukuk|bilim)[a-zçğıöşüâîû]*)', "Yanlış sözcük: doğal anlamında 'tabiî' / 'tabii' olmalı", "'Doğal, olağan, elbette' anlamındaki sözcük 'tâbi' (bağlı) değil, 'tabiî' veya 'tabii'dir.", ('tabii', 'tabiî')),
+    ('dy_ww_tabi_tabii', 'grammar', '(?:tâbi\\s+ki|(?:gayet|pek|son\\s+derece|en)\\s+tâbi|tâbi\\s+(?:afet|gaz|güzellik|kaynak|ortam|denge|hukuk|bilim)[a-zçğıöşüâîû]*)', "Yanlış sözcük: doğal anlamında 'tabiî' / 'tabii' olmalı", "'Doğal, olağan, elbette' anlamındaki sözcük 'tâbi' (bağlı) değil, 'tabiî' veya 'tabii'dir.", ('tabiî', 'tabiî')),
     ('dy_sp_kusur', 'grammar', 'küsür[a-zçğıöşüâîû]*', "Yazım hatası: 'küsur' olmalı", "Sözcüğün doğru yazılışı 'küsür' değil, 'küsur'dur.", ('küsur',)),
     ('dy_sp_kilot', 'grammar', 'kilot(?:u[a-zçğıöşüâîû]*|a|ta[a-zçğıöşüâîû]*|lar[a-zçğıöşüâîû]*|l[au][a-zçğıöşüâîû]*|suz[a-zçğıöşüâîû]*)?', "Yazım hatası: 'külot' olmalı", "Sözcüğün doğru yazılışı 'kilot' değil, 'külot'tur.", ('külot',)),
     ('dy_sp_dinazor', 'grammar', 'dinazor[a-zçğıöşüâîû]*', "Yazım hatası: 'dinozor' olmalı", "Sözcüğün doğru yazılışı 'dinazor' değil, 'dinozor'dur.", ('dinozor',)),
@@ -1760,7 +1761,7 @@ DIL_YARESI_RULES = (
     ('dy_gr_tedavul_para', 'grammar', 'tedavül(?=\\s+(?:para|banknot))', 'Doğrusu: tedavüldeki para', '"Tedavül" bir durum adı olduğundan doğrudan sıfat gibi "tedavül para" tamlaması kurulamaz; doğrusu "tedavüldeki para"dır.', ('tedavüldeki',)),
     ('dy_gr_ince_l_uyumu', 'grammar', "(?:radikal|general|lokal|metal|pastoral|total)(?:'?(?:da(?:ki)?|dan|lar[a-zçğıöşü]*|ın|ı(?:n[aı]|nda[n]?|yla)?|a))", 'İnce "l" sonrası ince ünlülü ek gelmelidir (-de/-deki/-e/-i/-ler)', 'Sonunda ince "l" sesi bulunan "radikal, general, lokal, metal, pastoral, total" gibi sözcüklere gelen ekler ince ünlülü olur ("Radikal\'daki" değil "Radikal\'deki").', ()),
     ('dy_idiom_umuru_olmamak', 'style', 'umur(?:um|un|u|umuz|unuz|ları)(?:\\s+(?:bile|dahi))?\\s+(?:ol(?:ma[a-zçğıöşü]*|du|muş|ur|acak|sa)|değil[a-zçğıöşü]*)', 'Doğrusu: umurunda olmamak / umurunda değil', '"Kimsenin umuru olmadı" biçiminde kullanılmaz; deyimin doğru kalıbı "umurunda olmamak / umurunda değil" veya "umur etmemek"tir.', ('umurunda olmamak', 'umurunda değil')),
-    ('dy_typo_yabanci_ad_kaynastirma', 'grammar', "(?:[a-zçğiöşüa-zçğıöşü]+ie|monsieur)'(?:i|e|in|ı|a|ın|ü|ün)", 'Okunuşa göre kaynaştırma harfi "y" kullanın (\'yi/\'ye/\'yü)', 'Yabancı özel adlara Türkçe ek getirilirken yazılışı değil okunuşu esas alınır; ünlü sesle biten "Alliot-Marie" veya "Monsieur" gibi adlara ünlüyle başlayan ek getirilirken araya "y" kaynaştırma ünsüzü konur ("Monsieur\'yü", "Alliot-Marie\'yi").', ()),
+    ('dy_typo_yabanci_ad_kaynastirma', 'grammar', "(?:[a-zçğiöşüa-zçğıöşü]+ie|monsieur)'(?:i|e|in|ı|a|ın|ü|ün)", 'Okunuşa göre kaynaştırma harfi "y" kullanın (-yi/-ye/-yü)', 'Yabancı özel adlara Türkçe ek getirilirken yazılışı değil okunuşu esas alınır; ünlü sesle biten "Alliot-Marie" veya "Monsieur" gibi adlara ünlüyle başlayan ek getirilirken araya "y" kaynaştırma ünsüzü konur ("Monsieur\'yü", "Alliot-Marie\'yi").', ()),
     ('dy_tdk_seyrfilmenam', 'turkish_word', 'seyr[\\s-]*fi[\\s-]*l[\\s-]*men[aâ]m[a-zçğıöşü]*|seyr[\\s-]*filmen[aâ]m[a-zçğıöşü]*', '"seyrfilmenam" yerine "uyurgezerlik" kullanın', 'Karşılığı yerleşmiş eskimiş "seyr-fi-l-menâm / seyrfilmenam" yerine Türkçe "uyurgezerlik" sözcüğü kullanılmalıdır.', ('uyurgezerlik',)),
     ('dy_sp_siyga', 'grammar', 'sîga(?:y[aı]|s[ıi](?:n[aı])?|da|dan)?|siga(?:ya|y[ıi]|s[ıi](?:n[aı])?|da|dan)', "'siga/sîga' yerine 'sıyga' yazın", "Sözcüğün günümüz Türkçesindeki doğru yazımı 'siga' veya 'sîga' değil, 'sıyga'dır.", ('sıyga',)),
     ('dy_gr_muzevirci', 'grammar', 'müzevirci(?:ler[a-zçğıöşü]*|ye|yi|de|den|nin|si[a-zçğıöşü]*|m|n|dir)?', "'müzevirci' yerine 'müzevir' veya 'ispiyoncu' kullanın", "Zaten kişi bildiren 'müzevir' sözcüğüne '-ci' eki getirilerek 'müzevirci' türetilmesi yanlıştır.", ('müzevir', 'ispiyoncu')),
@@ -1906,7 +1907,7 @@ DIL_YARESI_RULES = (
     ('dy_typo_hazzetmek', 'grammar', 'h[aâ]z(?:ı(?:n[aı]|ndan?)?|\\s*e(?:t(?:m|t|s)|d[ei])[a-zçğıöşüâîû]*)', '"z" ünsüzü ikizleşmelidir: "hazzetmek" / "hazzı".', '"Haz" sözcüğü "etmek" fiiliyle birleştiğinde ve ünlüyle başlayan ek aldığında "z" ünsüzü ikizleşir: "hazzetmek", "hazzı".', ('hazzetmek', 'hazzı')),
     ('dy_tw_sapka_eldiven_giymek', 'turkish_word', '(?:şapka|eldiven|fes)(?:[ıiuü]?y[ıiuü]|lar[ıi]?[nı]?|n[ıi]?)?\\s+tak(?:m[ae][a-zçğıöşüâîû]*|tı[a-zçğıöşüâîû]*|[ıi]yor[a-zçğıöşüâîû]*|ar[a-zçğıöşüâîû]*|[ıi]p|arak|m[ıi]ş[a-zçğıöşüâîû]*|acak[a-zçğıöşüâîû]*|an)', 'Şapka, eldiven, fes için "takmak" yerine "giymek" tercih edilir.', 'Bedenin bir bölümünü örten şapka, eldiven, fes gibi giyim eşyaları için "takmak" değil "giymek" fiili kullanılır.', ('giymek',)),
     ('dy_gr_bakir_erkek', 'grammar', 'bakire\\s+(?:bir\\s+)?erkek[a-zçğıöşüâîû]*', '"bakire erkek" yerine "bakir erkek" denmelidir.', 'Erkekler için dişil biçim olan "bakire" değil, eril biçim olan "bakir" sözcüğü kullanılır.', ('bakir erkek',)),
-    ('dy_tw_bedhah_bedbaht', 'turkish_word', 'd[aâ]hil[iî]\\s+ve\\s+h[aâ]ric[iî]\\s+bedbaht[a-zçğıöşüâîû]*', 'Gençliğe Hitabe\'de "bedbaht" yerine "bedhah" geçer.', 'Atatürk\'ün Gençliğe Hitabesi\'nde geçen sözcük "mutsuz" anlamındaki "bedbaht" değil, "kötülük isteyen" anlamındaki "bedhah"tır.', ('dahili ve harici bedhahların', 'dahili ve harici bedhahlar')),
+    ('dy_tw_bedhah_bedbaht', 'turkish_word', 'd[aâ]hil[iî]\\s+ve\\s+h[aâ]ric[iî]\\s+bedbaht[a-zçğıöşüâîû]*', 'Gençliğe Hitabe\'de "bedbaht" yerine "bedhah" geçer.', 'Atatürk\'ün Gençliğe Hitabesi\'nde geçen sözcük "mutsuz" anlamındaki "bedbaht" değil, "kötülük isteyen" anlamındaki "bedhah"tır.', ('dâhilî ve hâricî bedhahların', 'dâhilî ve hâricî bedhahlar')),
     ('dy_typo_resmigecit', 'grammar', 'resm[iî]\\s+geçi(?:t|d)[a-zçğıöşüâîû]*', 'Bitişik yazılmalıdır: "resmigeçit".', 'Tören geçişi anlamındaki birleşik sözcük ayrı değil, bitişik olarak "resmigeçit" yazılır.', ('resmigeçit',)),
     ('dy_typo_motorsiklet', 'grammar', 'motorsiklet[a-zçğıöşüâîû]*', 'Yazım yanlışı: "motosiklet" biçiminde yazılmalıdır.', 'Taşıt adının doğru yazılışı "motorsiklet" değil, "motosiklet"tir.', ('motosiklet',)),
     ('dy_typo_muzarafat', 'grammar', 'muzarafat[a-zçğıöşüâîû]*', 'Yazım yanlışı: "müzahrefat" biçiminde yazılmalıdır.', 'Sözcüğün doğru yazımı "muzarafat" değil, "müzahrefat"tır.', ('müzahrefat',)),
@@ -2074,7 +2075,7 @@ AKSOY_RULES = (
     ('oa_st_basvuruda_bulunmak', 'style', 'başvuruda\\s+bulun[a-zçğıöşü]*|başvuru(?:lar)?\\s+yap[a-zçğıöşü]*', 'Gereksiz yardımcı eylem kullanılmıştır', "Gereksiz yardımcı eylem kullanılmıştır; 'başvuruda bulunmak / başvuru yapmak' yerine 'başvurmak' kullanılmalıdır. (Ömer Asım Aksoy – Dil Yanlışları)", ('başvurmak',)),
     ('oa_st_duyurma_yapmak', 'style', 'duyurma(?:lar)?\\s+yap[a-zçğıöşü]*', "'Duyurma yapmak' yerine 'duyurmak' kullanılmalıdır", "'Duyurma yapmak' yerine 'duyurmak' kullanılmalıdır. (Ömer Asım Aksoy – Dil Yanlışları)", ('duyurmak',)),
     ('oa_tr_son_denli', 'style', 'son\\s+denli', "'Son denli', 'son derece'nin yanlış çevirisidir", "'Son denli', 'son derece'nin yanlış çevirisidir; 'son derece' veya 'aşırı ölçüde' kullanılmalıdır. (Ömer Asım Aksoy – Dil Yanlışları)", ('son derece', 'aşırı ölçüde')),
-    ('oa_tr_uyruk_tutulmak', 'style', 'uyruk\\s+tutul[a-zçğıöşü]*', "'Tabi'nin 'uyruk' karşılığı yalnız yurttaşlık anlamındadır", "'Tabi'nin 'uyruk' karşılığı yalnız yurttaşlık anlamındadır; 'uyruk tutulmak' yerine 'tabi tutulmak' (veya 'altında bulundurulmak') kullanılır. (Ömer Asım Aksoy – Dil Yanlışları)", ('tabi tutulmak',)),
+    ('oa_tr_uyruk_tutulmak', 'style', 'uyruk\\s+tutul[a-zçğıöşü]*', "'Tabi'nin 'uyruk' karşılığı yalnız yurttaşlık anlamındadır", "'Tabi'nin 'uyruk' karşılığı yalnız yurttaşlık anlamındadır; 'uyruk tutulmak' yerine 'tabi tutulmak' (veya 'altında bulundurulmak') kullanılır. (Ömer Asım Aksoy – Dil Yanlışları)", ('tâbi tutulmak',)),
     ('oa_tr_yillar_var_ki', 'style', '(?:çok|yıllar|aylar|günler)\\s+var\\s+ki', "'Yıllar var ki / çok var ki' çeviri kokan bir yapıdır", "'Yıllar var ki / çok var ki' çeviri kokan bir yapıdır; yerine 'yıllardır / çoktandır' kullanılmalıdır. (Ömer Asım Aksoy – Dil Yanlışları)", ('çoktandır', 'yıllardır', 'aylardır', 'günlerdir')),
     ('oa_st_dedikodusal', 'style', 'dedikodusal', "'Dedikodusal' özentili bir türetmedir", "'Dedikodusal' özentili bir türetmedir; yerine 'dedikodulu' kullanılmalıdır. (Ömer Asım Aksoy – Dil Yanlışları)", ('dedikodulu',)),
     ('oa_st_zaman_boyutunda', 'style', 'zaman\\s+boyutunda', "'Zaman boyutunda' özentili bir anlatımdır", "'Zaman boyutunda' özentili bir anlatımdır; 'süre içinde' veya 'sürede' denmelidir. (Ömer Asım Aksoy – Dil Yanlışları)", ('süre içinde', 'sürede')),
@@ -2519,6 +2520,10 @@ def _special_oa_suggestions(rule_id, matched_l, suggs, has_inf):
 
 def _special_dy_suggestions(rule_id, matched_l, suggs, has_inf):
     """Build context- and morphology-aware suggestions for Dil Yâresi rules."""
+    if rule_id in ("dy_sp_tabi_tabii", "dy_ww_tabi_tabii"):
+        return [re.sub(r"t[aâ]bi\b", "tabiî", matched_l)]
+    if rule_id == "dy_gr_dahi_cekimli":
+        return ["dâhi" + matched_l[4:]]
     if rule_id == "dy_pl_arapca_cift_cogul":
         return _fix_arapca_cift_cogul(matched_l)
     if rule_id == "dy_pl_donus_yapmak":
@@ -2579,6 +2584,12 @@ def _special_dy_suggestions(rule_id, matched_l, suggs, has_inf):
 # ===========================================================================
 
 
+# These messages show the quote characters themselves, so they are left as written.
+QUOTE_RULE_IDS = frozenset({
+    "typo_double_quote", "typo_double_single_quote", "typo_single_quote", "tr_single_quote_outside", "typo_apostrophe",
+})
+
+
 def check_paragraph(text, strict=False):
     """Analyze a single paragraph and return non-overlapping findings sorted by start offset.
 
@@ -2596,6 +2607,8 @@ def check_paragraph(text, strict=False):
         if overlaps((start, end), seen_spans):
             return
         seen_spans.append((start, end))
+        if rule_id not in QUOTE_RULE_IDS:
+            short_msg, full_msg = turkish_quotes(short_msg), turkish_quotes(full_msg)
         findings.append({
             "start": start,
             "end": end,

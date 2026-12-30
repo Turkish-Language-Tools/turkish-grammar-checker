@@ -80,7 +80,6 @@ _MERGED_BAGLAC_MAP = {
     "isede": "ise de",
     "bilede": "bile de",
     "kide": "ki de",
-    "dahide": "dahi de",
     "amada": "ama da",
     "şuda": "şu da",
 }
