@@ -32,6 +32,7 @@ import tr_grammar_deda
 import tr_grammar_ki
 import tr_grammar_nispet
 import tr_grammar_number
+import tr_grammar_places
 import tr_grammar_roman
 from tr_grammar_common import (
     APOS_CHARS,
@@ -2450,6 +2451,8 @@ def _special_case_suggestions(rule_id, orig, suggs):
         return _fix_tarih_ay(orig)
     if rule_id == "dy_kisaltma_eki":
         return _fix_kisaltma_eki(orig)
+    if rule_id == "dy_sp_istanbul_buyuk_i":
+        return ["İ" + orig[1:].replace("'", "’")]
     if rule_id in ("dy_gr_akli_selim", "dy_gr_zul", "dy_gr_logar"):
         return _format_static_suggestions(orig, suggs)
     return list(suggs)
@@ -2660,6 +2663,8 @@ def check_paragraph(text, strict=False):
             if overlaps((m.start(), m.end()), url_spans):
                 continue
             orig = text[m.start():m.end()]
+            if rule_id == "dy_sp_dakka" and orig[0] == "D" and (m.start() > 0 or text[m.end():m.end() + 1] in APOS_CHARS):
+                continue  # Dakka, the capital of Bangladeş
             dy_suggs = _special_dy_suggestions(rule_id, m.group(0), suggs, has_inf)
             add(
                 m.start(), m.end(),
@@ -2698,6 +2703,7 @@ def check_paragraph(text, strict=False):
     # 3b-3e. Context-aware rule modules (run before RE_APOSTROPHE; order matters).
     tr_grammar_deda.check(text, text_lower, add, url_spans)
     tr_grammar_ki.check(text, text_lower, add, url_spans)
+    tr_grammar_places.check(text, text_lower, add, url_spans)
     tr_grammar_roman.check(text, text_lower, add, url_spans)
     tr_grammar_nispet.check(text, text_lower, add, url_spans, strict)
 

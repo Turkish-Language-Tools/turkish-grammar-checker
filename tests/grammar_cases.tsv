@@ -486,3 +486,65 @@ pos	Devlet erkanına sunuldu.	sapka_erkan	erkânına
 neg	Hükûmet erkânı bu imkânsız görevi yaptı.		
 neg	Erkan geldi, Erkan’ın arkadaşı da Erkan gibi.		
 neg	Bu hüküm erken verildi.		
+pos	ay dün Warsaw'a gittim çok güzeldi	yer_adi_ingilizce	Varşova’ya
+pos	Warsaw’dan döndük.	yer_adi_ingilizce	Varşova’dan
+pos	Yazın Warsaw'ın sokakları güzel.	yer_adi_ingilizce	Varşova’nın
+pos	Bence Warsaw'daydık.	yer_adi_ingilizce	Varşova’daydık
+pos	Dün London'a gittik.	yer_adi_ingilizce	Londra’ya
+pos	Sonra Prague'e geçtik.	yer_adi_ingilizce	Prag’a
+pos	Yıllarca Germany'de yaşadı.	yer_adi_ingilizce	Almanya’da
+pos	Uzun süre Seoul'a yerleşti.	yer_adi_ingilizce	Seul’e
+pos	Geçen yıl Skopje'de kaldık.	yer_adi_ingilizce	Üsküp’te
+pos	Bir gün Damascus'ta kaldık.	yer_adi_ingilizce	Şam’da
+pos	Bir ay Ivory Coast'a gitti.	yer_adi_ingilizce	Fildişi Sahili’ne
+pos	Yine Marshall Islands'da kaldı.	yer_adi_ingilizce	Marshall Adaları’nda
+pos	Üç Warsaw'lılar geldi.	yer_adi_ingilizce	Varşovalılar
+pos	Bir yıl Londonda yaşadı.	yer_adi_ingilizce	Londra’da
+pos	ablam london'da yaşıyor	yer_adi_ingilizce	Londra’da
+pos	LONDON'A GİTTİK.	yer_adi_ingilizce	LONDRA’YA
+pos	Güzel şehir Copenhagen değil mi?	yer_adi_ingilizce	Kopenhag
+pos	Yarın Philippines'e uçuyoruz.	yer_adi_ingilizce	Filipinler’e
+pos	Bir kez Nepal'e, bir kez Kabul'a gitti.	yer_adi_ingilizce	Kabil’e
+pos	Istanbul’a geldim.	dy_sp_istanbul_buyuk_i	İstanbul’a
+neg	Kardeşim University of Warsaw’a gitti.		
+neg	Yıllarca London School of Economics’te okudu.		
+neg	Air France’a bindik.		
+neg	Bank of England’ın kararı.		
+neg	Jack London’ın romanını okudum.		
+neg	Michael Jordan’ı izledim.		
+neg	Dün China Airlines uçtu.		
+neg	Geçen yıl New York’a gitti.		
+neg	Dün Varşova’ya, sonra Londra’ya gittik.		
+neg	Çin’in nüfusu arttı, İstanbul’a yağmur yağdı.		
+neg	Adresimiz www.london.com olarak kaldı.		
+pos	Dün Chelyabinsk'e gittik.	yer_adi_ingilizce	Çelyabinsk’e
+pos	Dün Tyumen'den döndük.	yer_adi_ingilizce	Tümen’den
+pos	Bu yaz Nizhny Novgorod'a gideceğiz.	yer_adi_ingilizce	Nijniy Novgorod’a
+pos	Bence Kyiv'in tarihi eski.	yer_adi_ingilizce	Kiev’in
+pos	Sonra Hiroshima'yı gezdik.	yer_adi_ingilizce	Hiroşima’yı
+pos	Yazın Shizuoka'da kaldık.	yer_adi_ingilizce	Şizuoka’da
+pos	Dün Shenzhen'den geldi.	yer_adi_ingilizce	Şençen’den
+pos	Dün Xi'an'a uçtuk.	yer_adi_ingilizce	Şian’a
+pos	Dün Rawalpindi'ye gitti.	yer_adi_ingilizce	Ravalpindi’ye
+pos	Bir yıl Homs'ta yaşadı.	yer_adi_ingilizce	Humus’ta
+pos	Bir yıl Jaipur'da yaşadı.	yer_adi_ingilizce	Caypur’da
+pos	Dün Ulaanbaatar'dan döndü.	yer_adi_ingilizce	Ulan Batur’dan
+pos	Bir yıl Mashhad'da kaldı.	yer_adi_ingilizce	Meşhed’de
+pos	Bir yıl Incheon'da kaldı.	yer_adi_ingilizce	İnçon’da
+pos	Dün Batumi'ye geçtik.	yer_adi_ingilizce	Batum’a
+pos	Yazın Piraeus'tan kalktık.	yer_adi_ingilizce	Pire’den
+pos	Bir yıl Punjab'da kaldı.	yer_adi_ingilizce	Pencap’ta
+pos	Dün Algiers'e uçtuk.	yer_adi_ingilizce	Cezayir’e
+pos	Eski Irkutsk'lular geldi.	yer_adi_ingilizce	İrkutsklular
+neg	Dün Çelyabinsk’e, sonra Tümen’e ve Nijniy Novgorod’a gittik.		
+neg	Yüksek Oran’da oturuyor, Toyota ve Kawasaki kullanıyor.		
+neg	Dün Tokyo’dan Kyoto’ya geçtik.		
+neg	Kum, hoy ve kızıl sözcükleri Türkçedir.		
+neg	Dün Yokohama’da Fuji’yi gördük.		
+neg	Kabul edildi, KABUL EDİLDİ.		
+neg	Gaza bastı ve gitti.		
+neg	SINAÎ MÜLKİYET HAKLARI.		
+pos	Dün Kabul'a uçtu.	yer_adi_ingilizce	Kabil’e
+neg	Dün Dakka’ya, sonra Nagasaki ve Şimonoseki’ye gittik.		
+pos	Beş dakka bekle.	dy_sp_dakka	dakika
+pos	Dün Dhaka'ya gitti.	yer_adi_ingilizce	Dakka’ya

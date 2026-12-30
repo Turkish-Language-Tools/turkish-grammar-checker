@@ -108,7 +108,7 @@ RE_MERGED_KI_VERB = re.compile(
     + WORD_BOUND_R,
     re.UNICODE,
 )
-_MERGED_KI_VERB_EXCL = frozenset({"dımışki", "haseki", "imsaki", "mademki", "oysaki", "meğerki", "bıldırki", "iltisaki"})
+_MERGED_KI_VERB_EXCL = frozenset({"kawasaki", "kavasaki", "nagasaki", "çigasaki", "şimonoseki", "dımışki", "haseki", "imsaki", "mademki", "oysaki", "meğerki", "bıldırki", "iltisaki"})
 
 
 def check(text, text_lower, add, url_spans):

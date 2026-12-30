@@ -1,6 +1,6 @@
 PYTHON ?= $(shell command -v python3 >/dev/null 2>&1 && python3 -c "print('ok')" >/dev/null 2>&1 && echo python3 || echo /Library/Developer/CommandLineTools/usr/bin/python3)
 
-.PHONY: all lexicon test
+.PHONY: all lexicon places test
 
 all: test
 
@@ -14,3 +14,8 @@ test:
 THES_IDX ?= ../turkish-thesaurus/th_tr_TR_v2.idx
 lexicon:
 	$(PYTHON) tools/build_lexicon.py --thes-idx "$(THES_IDX)"
+
+# Regenerate the English place-name table (needs the turkish-spellcheck checkout).
+PLACES ?= ../turkish-spellcheck/data/tr_places.tsv
+places:
+	$(PYTHON) tools/build_places.py --places "$(PLACES)"
