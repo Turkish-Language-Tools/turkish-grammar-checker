@@ -7,7 +7,7 @@ import uno
 import unohelper
 from com.sun.star.awt import XContainerWindowEventHandler
 from com.sun.star.beans import PropertyValue
-from com.sun.star.lang import Locale, XEventListener, XServiceInfo
+from com.sun.star.lang import Locale, XEventListener, XServiceDisplayName, XServiceInfo
 from com.sun.star.linguistic2 import (
     LinguServiceEvent,
     ProofreadingResult,
@@ -60,7 +60,9 @@ def save_and_recheck(source):
             _listeners.remove(listener)
 
 
-class TurkishProofreader(unohelper.Base, XProofreader, XServiceInfo, XLinguServiceEventBroadcaster):
+class TurkishProofreader(
+    unohelper.Base, XProofreader, XServiceInfo, XServiceDisplayName, XLinguServiceEventBroadcaster
+):
     def __init__(self, ctx, *args):
         self.ctx = ctx
         self._ignored = set()  # rules switched off through ignoreRule in this session
@@ -74,6 +76,10 @@ class TurkishProofreader(unohelper.Base, XProofreader, XServiceInfo, XLinguServi
 
     def getSupportedServiceNames(self):
         return (SERVICE_NAME,)
+
+    # XServiceDisplayName: the row label in Options > Languages and Locales > Writing Aids
+    def getServiceDisplayName(self, locale):
+        return "Türkçe Dil Araçları" if locale.Language == "tr" else "Turkish Language Tools"
 
     # XSupportedLocales
     def getLocales(self):
