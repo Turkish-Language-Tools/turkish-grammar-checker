@@ -29,6 +29,7 @@ Each finding returned by check_paragraph() is a dict:
 import re
 
 import tr_grammar_deda
+import tr_grammar_institutions
 import tr_grammar_ki
 import tr_grammar_nispet
 import tr_grammar_number
@@ -2606,8 +2607,13 @@ def check_paragraph(text, strict=False):
     url_spans = [(m.start(), m.end()) for m in RE_URL.finditer(text)]
     text_lower = text.translate(TR_LOWER_TABLE)
 
+    official_names = tr_grammar_institutions.name_spans(text)
+
     def add(start, end, rule_id, category, short_msg, full_msg, suggestions):
         if overlaps((start, end), seen_spans):
+            return
+        # A complete official name is right as it is; only its spacing and dashes are checked.
+        if category != "typography" and any(s <= start and end <= e for s, e in official_names):
             return
         seen_spans.append((start, end))
         if rule_id not in QUOTE_RULE_IDS:
@@ -2704,6 +2710,7 @@ def check_paragraph(text, strict=False):
     tr_grammar_deda.check(text, text_lower, add, url_spans)
     tr_grammar_ki.check(text, text_lower, add, url_spans)
     tr_grammar_places.check(text, text_lower, add, url_spans)
+    tr_grammar_institutions.check(text, add, url_spans)
     tr_grammar_roman.check(text, text_lower, add, url_spans)
     tr_grammar_nispet.check(text, text_lower, add, url_spans, strict)
 

@@ -548,3 +548,16 @@ pos	Dün Kabul'a uçtu.	yer_adi_ingilizce	Kabil’e
 neg	Dün Dakka’ya, sonra Nagasaki ve Şimonoseki’ye gittik.		
 pos	Beş dakka bekle.	dy_sp_dakka	dakika
 pos	Dün Dhaka'ya gitti.	yer_adi_ingilizce	Dakka’ya
+neg	Dün Makina Mühendisleri Odası’nda toplandık.		
+neg	Çanakkale Onsekiz Mart Üniversitesinde okuyor.		
+neg	Enerji ve Tabii Kaynaklar Bakanlığı açıklama yaptı.		
+neg	Yurtdışı Türkler ve Akraba Topluluklar Başkanlığı burs verdi.		
+neg	Türkiye Cumhuriyeti Devlet Demiryolları sefer koydu.		
+pos	Makina Mühendisleri toplandı.	dy_sp_makine	Makine
+pos	Onsekiz Mart törenleri yapıldı.	dy_gr_sayilar_bitisik	
+pos	Enerji ve Tabii Kaynaklar konuşuldu.	sapka_tabii	
+pos	Makina Mühendisleri Odası’nda makina bozuldu.	dy_sp_makine	makine
+pos	Yurtdışı gezisi güzeldi.	kurum_adi_disi_yazim	Yurt dışı
+pos	Yurtdışı Türkler burs aldı.	kurum_adi_disi_yazim	Yurt Dışı
+pos	Demiryolu'na indik.	kurum_adi_disi_yazim	Demir yoluna
+pos	Etüd'ü okudum.	kurum_adi_disi_yazim	Etüdü

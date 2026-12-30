@@ -25,6 +25,7 @@ Zero-Java Python-UNO (Lightproof) Turkish grammar and style checker for LibreOff
 ```sh
 make test   # Run the pure-Python grammar & style regression suite
 make places # Regenerate the English place-name table from turkish-spellcheck/data/tr_places.tsv
+make institutions # Regenerate the official institution names from turkish-spellcheck/data/tr_institutions.tsv
 ```
 
 ## Reporting problems
