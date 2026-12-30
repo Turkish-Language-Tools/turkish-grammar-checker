@@ -79,7 +79,7 @@ class TurkishProofreader(
 
     # XServiceDisplayName: the row label in Options > Languages and Locales > Writing Aids
     def getServiceDisplayName(self, locale):
-        return "Türkçe Dil Araçları" if locale.Language == "tr" else "Turkish Language Tools"
+        return "Türkçe Dil Bilgisi Denetçisi" if locale.Language == "tr" else "Turkish Grammar Checker"
 
     # XSupportedLocales
     def getLocales(self):
