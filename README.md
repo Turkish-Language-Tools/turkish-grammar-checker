@@ -26,6 +26,10 @@ Zero-Java Python-UNO (Lightproof) Turkish grammar and style checker for LibreOff
 make test   # Run the pure-Python grammar & style regression suite
 ```
 
+## Reporting problems
+
+Please report problems in the [extension repository](https://github.com/Turkish-Language-Tools/libreoffice-turkish-extension/issues/new/choose), which collects reports for all components.
+
 ## Licensing
 
 This repository and all included source files are licensed under the **Mozilla Public License v2.0 (MPL-2.0)** — see [LICENSE.md](LICENSE.md).

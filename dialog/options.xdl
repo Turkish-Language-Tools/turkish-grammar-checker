@@ -11,9 +11,13 @@
   <dlg:checkbox dlg:id="turkish_word" dlg:tab-index="5" dlg:left="12" dlg:top="85" dlg:width="236" dlg:height="10" dlg:value="Yabancı sözcüklere Türkçe karşılıklar" dlg:checked="true"/>
   <dlg:checkbox dlg:id="strict" dlg:tab-index="6" dlg:left="12" dlg:top="106" dlg:width="236" dlg:height="10" dlg:value="Katı kip: belirsiz durumlarda da uyar" dlg:checked="false"/>
   <dlg:text dlg:id="disabled_label" dlg:tab-index="21" dlg:left="6" dlg:top="125" dlg:width="246" dlg:height="10" dlg:value="Kapatılan kurallar ve yok sayılan sözcükler"/>
-  <dlg:menulist dlg:id="disabled" dlg:tab-index="7" dlg:left="12" dlg:top="137" dlg:width="236" dlg:height="62" dlg:multiselection="true"/>
-  <dlg:button dlg:id="enable" dlg:tab-index="8" dlg:left="12" dlg:top="203" dlg:width="110" dlg:height="14" dlg:value="Seçilenleri yeniden aç">
+  <dlg:menulist dlg:id="disabled" dlg:tab-index="7" dlg:left="12" dlg:top="137" dlg:width="236" dlg:height="46" dlg:multiselection="true"/>
+  <dlg:button dlg:id="enable" dlg:tab-index="8" dlg:left="12" dlg:top="187" dlg:width="110" dlg:height="14" dlg:value="Seçilenleri yeniden aç">
    <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:enable_selected" script:language="UNO"/>
+  </dlg:button>
+  <dlg:text dlg:id="version" dlg:tab-index="22" dlg:left="12" dlg:top="210" dlg:width="120" dlg:height="10"/>
+  <dlg:button dlg:id="report" dlg:tab-index="9" dlg:left="138" dlg:top="207" dlg:width="110" dlg:height="14" dlg:value="Sorun bildir…">
+   <script:event script:event-name="on-performaction" script:macro-name="vnd.sun.star.UNO:report_problem" script:language="UNO"/>
   </dlg:button>
  </dlg:bulletinboard>
 </dlg:window>

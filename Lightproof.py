@@ -16,11 +16,13 @@ from com.sun.star.linguistic2 import (
     XProofreader,
 )
 from com.sun.star.linguistic2.LinguServiceEventFlags import PROOFREAD_AGAIN
+from com.sun.star.system.SystemShellExecuteFlags import URIS_ONLY
 from com.sun.star.task import XJob, XJobExecutor
 from com.sun.star.text.TextMarkupType import PROOFREADING
 from com.sun.star.ui import XContextMenuInterceptor
 from com.sun.star.ui.ContextMenuInterceptorAction import EXECUTE_MODIFIED, IGNORED
 
+import tr_grammar_report
 import tr_grammar_rules
 from tr_grammar_settings import CATEGORIES, FILE_NAME, Settings
 
@@ -33,7 +35,7 @@ EXTENSION_ID = "org.libreoffice.tr.languagetools"
 _settings = Settings()
 _listeners = []
 _menus = []  # live interceptors; UNO keeps no strong Python reference
-_menu_target = None  # (rule_id, label, text) under the last opened context menu
+_menu_target = None  # (rule_id, label, text, suggestions) under the last opened context menu
 
 
 def get_settings(ctx):
@@ -48,6 +50,25 @@ def find_errors(ctx, text):
     settings = get_settings(ctx)
     findings = tr_grammar_rules.check_paragraph(text, strict=settings.strict)
     return [f for f in findings if settings.allows(f, text)]
+
+
+def extension_version(ctx):
+    info = ctx.getByName("/singletons/com.sun.star.deployment.PackageInformationProvider")
+    return next((row[1] for row in info.getExtensionList() if row[0] == EXTENSION_ID), "")
+
+
+def office_version(ctx):
+    provider = ctx.ServiceManager.createInstanceWithContext("com.sun.star.configuration.ConfigurationProvider", ctx)
+    path = PropertyValue()
+    path.Name = "nodepath"
+    path.Value = "/org.openoffice.Setup/Product"
+    access = provider.createInstanceWithArguments("com.sun.star.configuration.ConfigurationAccess", (path,))
+    return access.getByName("ooSetupVersionAboutBox")
+
+
+def open_url(ctx, url):
+    shell = ctx.ServiceManager.createInstanceWithContext("com.sun.star.system.SystemShellExecute", ctx)
+    shell.execute(url, "", URIS_ONLY)
 
 
 def save_and_recheck(source):
@@ -174,7 +195,7 @@ class GrammarMenuInterceptor(unohelper.Base, XContextMenuInterceptor):
         para = cursor.getString()
         for f in find_errors(self.ctx, para):
             if f["start"] <= start < f["end"] or start <= f["start"] < end:
-                return f["rule_id"], f["short_msg"], para[f["start"]:f["end"]]
+                return f["rule_id"], f["short_msg"], para[f["start"]:f["end"]], tuple(f["suggestions"])
         return None
 
     def notifyContextMenuExecute(self, event):
@@ -189,6 +210,7 @@ class GrammarMenuInterceptor(unohelper.Base, XContextMenuInterceptor):
                 ("Bu sözcükte bu kuralı yok say", "ignore_word"),
                 ("Bu kuralı kapat", "disable_rule"),
                 ("Kapatılan kuralları yönet…", "manage"),
+                ("Bu uyarı yanlış mı? Bildir…", "report"),
             ):
                 item = menu.createInstance("com.sun.star.ui.ActionTrigger")
                 item.setPropertyValue("Text", label)
@@ -240,7 +262,11 @@ class GrammarMenu(unohelper.Base, XJob, XJobExecutor, XServiceInfo):
             return
         if _menu_target is None:
             return
-        rule_id, label, word = _menu_target
+        rule_id, label, word, suggestions = _menu_target
+        if action == "report":
+            versions = extension_version(self.ctx), office_version(self.ctx)
+            open_url(self.ctx, tr_grammar_report.false_alarm_url(rule_id, word, suggestions, *versions))
+            return
         settings = get_settings(self.ctx)
         if action == "ignore_word":
             settings.ignore_word(rule_id, word)
@@ -287,7 +313,7 @@ class GrammarOptions(unohelper.Base, XContainerWindowEventHandler, XServiceInfo)
         return (OPTIONS_NAME,)
 
     def getSupportedMethodNames(self):
-        return ("external_event", "enable_selected")
+        return ("external_event", "enable_selected", "report_problem")
 
     def callHandlerMethod(self, window, event, method):
         if method == "enable_selected":
@@ -295,6 +321,9 @@ class GrammarOptions(unohelper.Base, XContainerWindowEventHandler, XServiceInfo)
             for pos in sorted(box.getSelectedItemsPos(), reverse=True):
                 del self.entries[pos]
                 box.removeItems(pos, 1)
+            return True
+        if method == "report_problem":
+            open_url(self.ctx, tr_grammar_report.CHOOSE_URL)
             return True
         if method != "external_event":
             return False
@@ -318,6 +347,7 @@ class GrammarOptions(unohelper.Base, XContainerWindowEventHandler, XServiceInfo)
         box = window.getControl("disabled")
         box.removeItems(0, box.getItemCount())
         box.addItems(labels, 0)
+        window.getControl("version").setText(f"Türkçe Dil Araçları {extension_version(self.ctx)}")
 
     def _store(self, window):
         settings = get_settings(self.ctx)
